@@ -2,6 +2,7 @@ import { initBackdrop } from "./backdrop";
 import { initCatalog } from "./catalog";
 import {
   initAccordion,
+  initConsent,
   initHeader,
   initMap,
   initMenu,
@@ -13,6 +14,7 @@ import {
 } from "./ui";
 
 function boot(): void {
+  initConsent();
   initTheme();
   initHeader();
   initMenu();

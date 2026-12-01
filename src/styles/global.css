@@ -215,6 +215,90 @@ main,
   z-index: 1;
 }
 
+/* --------------------------- согласие с cookie -------------------------- */
+
+.consent {
+  display: none;
+}
+
+html.consent-pending .consent {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: end center;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: color-mix(in oklch, var(--bg) 52%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+html.consent-pending,
+html.consent-pending body {
+  overflow: hidden;
+}
+
+html.consent-pending main,
+html.consent-pending .header,
+html.consent-pending .footer,
+html.consent-pending .mobile-call {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.consent__card {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  width: min(46rem, 100%);
+  padding: 1.35rem 1.35rem 1.35rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--ink) 94%, transparent);
+  color: var(--bg);
+  box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.5);
+}
+
+.consent__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  margin-bottom: 0.4rem;
+}
+
+.consent__text {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: color-mix(in oklch, var(--bg) 76%, transparent);
+  max-width: 34rem;
+}
+
+.consent__button {
+  flex: none;
+  padding: 0.85rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: background 0.2s var(--ease);
+}
+
+.consent__button:hover {
+  background: color-mix(in oklch, var(--bg) 86%, transparent);
+}
+
+@media (max-width: 640px) {
+  .consent__card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    padding: 1.25rem;
+  }
+
+  .consent__button {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .backdrop__glow {
     animation: none;
@@ -718,13 +802,19 @@ p {
 }
 
 .hero [data-reveal] {
-  transition-duration: 1.15s;
+  --reveal-duration: 1.15s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spread span {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero__title {
+    font-size: 2.3rem;
   }
 }
 
@@ -1239,11 +1329,42 @@ p {
   background: var(--bg-elev);
   color: var(--ink);
   overflow: hidden;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease),
+    overlay 0.6s allow-discrete,
+    display 0.6s allow-discrete;
+}
+
+.pdp:not([open]) {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+}
+
+@starting-style {
+  .pdp[open] {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
 }
 
 .pdp::backdrop {
   background: rgb(16 16 16 / 0.46);
   backdrop-filter: blur(5px) saturate(120%);
+  transition:
+    background 0.6s var(--ease),
+    backdrop-filter 0.6s var(--ease),
+    overlay 0.6s allow-discrete,
+    display 0.6s allow-discrete;
+}
+
+@starting-style {
+  .pdp[open]::backdrop {
+    background: rgb(16 16 16 / 0);
+    backdrop-filter: blur(0) saturate(100%);
+  }
 }
 
 :root[data-theme="dark"] .pdp::backdrop {
@@ -1253,17 +1374,6 @@ p {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .pdp::backdrop {
     background: rgb(0 0 0 / 0.64);
-  }
-}
-
-.pdp[open] {
-  animation: pdp-in 0.35s var(--ease);
-}
-
-@keyframes pdp-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.99);
   }
 }
 
@@ -1500,11 +1610,12 @@ p {
 /* ----------------------------- как это работает ------------------------- */
 
 .steps {
+  --steps-gap: clamp(1.5rem, 4.5vw, 4.5rem);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3vw, 2.5rem);
+  gap: var(--steps-gap);
   border-top: 1px solid var(--line);
-  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-top: clamp(1.9rem, 3vw, 2.75rem);
 }
 
 .step {
@@ -1512,6 +1623,28 @@ p {
   gap: 0.6rem;
   align-content: start;
   position: relative;
+}
+
+.step__arrow {
+  position: absolute;
+  top: -0.55rem;
+  left: calc(100% + 0.15rem);
+  width: calc(var(--steps-gap) - 0.3rem);
+  color: var(--ink-soft);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.step__arrow svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .step__arrow {
+    display: none;
+  }
 }
 
 .step__num {
@@ -1992,14 +2125,24 @@ p {
 .js [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
-  transition-delay: var(--reveal-delay, 0s);
 }
 
+/* Задержку и длительность задаём в самой transition: shorthand без задержки
+   стирал бы --reveal-delay у всех элементов, кроме карточек. */
 .js [data-reveal]:not(.card) {
   transition:
-    opacity 0.8s var(--ease),
-    transform 0.8s var(--ease),
-    filter 0.8s var(--ease);
+    opacity var(--reveal-duration, 0.8s) var(--ease) var(--reveal-delay, 0s),
+    transform var(--reveal-duration, 0.8s) var(--ease) var(--reveal-delay, 0s),
+    filter var(--reveal-duration, 0.8s) var(--ease) var(--reveal-delay, 0s);
+}
+
+/* Карточки анимируются своим набором свойств, но с той же задержкой. */
+.js .card[data-reveal] {
+  transition:
+    opacity 0.8s var(--ease) var(--reveal-delay, 0s),
+    transform 0.8s var(--ease) var(--reveal-delay, 0s),
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
 }
 
 .js [data-reveal="soft"] {
@@ -2037,6 +2180,11 @@ html.dialog-open {
 
 .hero__line {
   display: block;
+}
+
+.hero__line--italic {
+  font-style: italic;
+  font-weight: 400;
 }
 
 .theme-icon--sun {

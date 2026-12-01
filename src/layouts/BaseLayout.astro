@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Backdrop from "../components/Backdrop.astro";
+import Consent from "../components/Consent.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { fontFaces } from "../config/fonts.generated";
@@ -81,6 +82,9 @@ const preload = [
           if (stored === "dark" || stored === "light") {
             document.documentElement.dataset.theme = stored;
           }
+          if (localStorage.getItem("consent") !== "1") {
+            document.documentElement.classList.add("consent-pending");
+          }
         } catch {
           /* приватный режим — работаем на системной теме */
         }
@@ -96,6 +100,7 @@ const preload = [
       <slot />
     </main>
     <Footer />
+    <Consent />
 
     <script>
       import "../scripts/app";

@@ -5,8 +5,30 @@ import catalogData from "../data/catalog.json";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
-const [firstLine, ...restLines] = hero.title;
-const letters = [...firstLine];
+
+// Каждая строка заголовка собирается по буквам: буквы проявляются каскадом,
+// а расстояние между ними растёт от начала строки к концу.
+// Суммарную разрядку строки держим постоянной, иначе длинные строки переносятся.
+const SPREAD_TOTAL = 0.36; // em на строку
+const escapeHtml = (value: string): string =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+let cursor = 0;
+const titleLines = hero.title.map((line, lineIndex) => {
+  const chars = [...line];
+  const maxGap = chars.length > 1 ? (2 * SPREAD_TOTAL) / chars.length : 0;
+  const html = chars
+    .map((char, position) => {
+      const delay = cursor * 40;
+      cursor += 1;
+      const spread = /[,.!?;:]/.test(char) ? 0 : (maxGap * position) / Math.max(1, chars.length - 1);
+      const content = escapeHtml(char === " " ? "\u00a0" : char);
+      return `<span style="--spread:${spread.toFixed(3)}em;transition-delay:${delay}ms">${content}</span>`;
+    })
+    .join("");
+
+  return { html, italic: lineIndex === hero.title.length - 1 };
+});
 
 const stats = [
   { value: String(catalog.stats.available), label: "позиций в наличии" },
@@ -18,30 +40,20 @@ const stats = [
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__inner">
     <p class="hero__place" data-reveal style="--reveal-delay:0.1s">{hero.place}</p>
+
     <h1 class="hero__title" id="hero-title">
-      <span class="spread" data-spread>
-        {
-          letters.map((letter, index) => (
-            <span
-              style={`--spread:${/[,.!?;:]/.test(letter) ? 0 : (0.012 + index * 0.016).toFixed(3)}em;transition-delay:${index * 85}ms`}
-            >
-              {letter === " " ? "\u00a0" : letter}
-            </span>
-          ))
-        }
-      </span>
       {
-        restLines.map((line, index) => (
-          <span class="hero__line" data-reveal style={`--reveal-delay:${0.55 + index * 0.16}s`}>
-            {index === restLines.length - 1 ? <em>{line}</em> : line}
+        titleLines.map(({ html, italic }) => (
+          <span class={`hero__line${italic ? " hero__line--italic" : ""}`}>
+            <span class="spread" data-spread set:html={html} />
           </span>
         ))
       }
     </h1>
 
-    <p class="hero__lede" data-reveal style="--reveal-delay:1.05s">{hero.lede}</p>
+    <p class="hero__lede" data-reveal style="--reveal-delay:1.5s">{hero.lede}</p>
 
-    <div class="hero__actions" data-reveal style="--reveal-delay:1.25s">
+    <div class="hero__actions" data-reveal style="--reveal-delay:1.7s">
       <a class="btn" href="#catalog">
         {hero.primaryCta}
         <Icon name="arrow" size={16} />
@@ -56,7 +68,7 @@ const stats = [
     <div class="hero__meta">
       {
         stats.map((item, index) => (
-          <div class="hero__stat" data-reveal style={`--reveal-delay:${1.5 + index * 0.12}s`}>
+          <div class="hero__stat" data-reveal style={`--reveal-delay:${1.9 + index * 0.12}s`}>
             <b>{item.value}</b>
             <span>{item.label}</span>
           </div>
