@@ -27,7 +27,8 @@ import { faqTopics } from "../config/site";
                 aria-selected={index === 0 ? "true" : "false"}
                 tabindex={index === 0 ? "0" : "-1"}
               >
-                {topic.label}
+                <span class="tab__label">{topic.label}</span>
+                <span class="tab__fill" aria-hidden="true" />
               </button>
             ))
           }
@@ -43,12 +44,27 @@ import { faqTopics } from "../config/site";
               tabindex="0"
               hidden={index !== 0}
             >
-              {topic.items.map((item) => (
-                <details class="faq__item">
-                  <summary>{item.q}</summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
+              {topic.items.map((item, itemIndex) => {
+                const answerId = `faq-${topic.id}-${itemIndex}`;
+                return (
+                  <div class="faq__item">
+                    <h3 class="faq__heading">
+                      <button
+                        class="faq__q"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls={answerId}
+                      >
+                        <span>{item.q}</span>
+                        <span class="faq__icon" aria-hidden="true" />
+                      </button>
+                    </h3>
+                    <div class="faq__answer" id={answerId}>
+                      <p>{item.a}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           ))
         }

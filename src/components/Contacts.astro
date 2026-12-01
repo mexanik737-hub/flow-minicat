@@ -25,19 +25,48 @@ const updated = new Date(catalog.generatedAt).toLocaleDateString("ru-RU", {
           {contact.phone}
         </a>
 
-        <p class="hero__note">{contact.delivery}</p>
-
         <div class="socials">
-          <a class="btn btn--ghost btn--sm" href={contact.whatsapp} target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={16} />
-            WhatsApp
-          </a>
-          <a class="btn btn--ghost btn--sm" href={contact.telegram} target="_blank" rel="noopener noreferrer">
-            <Icon name="telegram" size={16} />
-            Telegram
-          </a>
-          <a class="btn btn--ghost btn--sm" href={`mailto:${contact.email}`}>
-            {contact.email}
+          {
+            contact.whatsapp && (
+              <a
+                class="btn btn--ghost btn--sm"
+                href={contact.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="whatsapp" size={16} />
+                WhatsApp
+              </a>
+            )
+          }
+          {
+            contact.telegram && (
+              <a
+                class="btn btn--ghost btn--sm"
+                href={contact.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="telegram" size={16} />
+                Telegram
+              </a>
+            )
+          }
+          {
+            contact.email && (
+              <a class="btn btn--ghost btn--sm" href={`mailto:${contact.email}`}>
+                {contact.email}
+              </a>
+            )
+          }
+          <a
+            class="btn btn--ghost btn--sm"
+            href={contact.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="pin" size={16} />
+            На карте
           </a>
         </div>
       </div>
@@ -46,8 +75,8 @@ const updated = new Date(catalog.generatedAt).toLocaleDateString("ru-RU", {
         <div>
           <dt>Адрес</dt>
           <dd>
-            <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer">{contact.address}</a><br />
-            <span class="hero__note">{contact.addressNote}</span>
+            <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer">{contact.address}</a>
+            {contact.addressNote && <><br /><span class="hero__note">{contact.addressNote}</span></>}
           </dd>
         </div>
         <div>

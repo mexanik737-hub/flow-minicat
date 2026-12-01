@@ -1,7 +1,17 @@
 /**
- * Фоновая «волна» в hero: медленные слои линий из CSS-токенов.
+ * «Gradient wave» в hero: слоистые волны с мягкими градиентами.
+ * Палитра — монохром сайта (CSS-переменные), поэтому волна не спорит с типографикой.
  * Останавливается при prefers-reduced-motion, вне вьюпорта и на скрытой вкладке.
  */
+interface WaveLayer {
+  base: number;
+  amp: number;
+  freq: number;
+  speed: number;
+  color: string;
+  line: string;
+}
+
 export function initWave(): void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-wave]");
   if (!canvas) return;
@@ -12,48 +22,98 @@ export function initWave(): void {
   let height = 0;
   let frame = 0;
   let visible = true;
-  let ink = "#c8c8c2";
+  let layers: WaveLayer[] = [];
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
 
   const readColors = (): void => {
     const styles = getComputedStyle(document.documentElement);
-    ink = styles.getPropertyValue("--line-strong").trim() || "#c8c8c2";
+    const pick = (name: string, fallback: string): string =>
+      styles.getPropertyValue(name).trim() || fallback;
+
+    layers = [
+      {
+        base: 0.36,
+        amp: 0.075,
+        freq: 0.85,
+        speed: 0.00011,
+        color: pick("--wave-1", "rgba(28, 28, 27, 0.07)"),
+        line: pick("--wave-line", "rgba(28, 28, 27, 0.16)"),
+      },
+      {
+        base: 0.5,
+        amp: 0.06,
+        freq: 1.25,
+        speed: 0.00016,
+        color: pick("--wave-2", "rgba(28, 28, 27, 0.05)"),
+        line: pick("--wave-line", "rgba(28, 28, 27, 0.14)"),
+      },
+      {
+        base: 0.64,
+        amp: 0.05,
+        freq: 1.7,
+        speed: 0.00022,
+        color: pick("--wave-3", "rgba(28, 28, 27, 0.038)"),
+        line: pick("--wave-line", "rgba(28, 28, 27, 0.12)"),
+      },
+      {
+        base: 0.78,
+        amp: 0.04,
+        freq: 2.2,
+        speed: 0.00028,
+        color: pick("--wave-4", "rgba(28, 28, 27, 0.028)"),
+        line: pick("--wave-line", "rgba(28, 28, 27, 0.1)"),
+      },
+    ];
   };
 
   const draw = (time: number): void => {
     ctx.clearRect(0, 0, width, height);
-    const layers = 5;
 
-    for (let layer = 0; layer < layers; layer += 1) {
-      const baseY = height * (0.2 + layer * 0.085);
-      const amplitude = height * (0.05 + layer * 0.012);
-      const speed = 0.00022 * (1 + layer * 0.5);
-      const phase = time * speed + layer * 1.9;
-      const step = Math.max(4, width / 120);
+    for (const layer of layers) {
+      const baseY = height * layer.base;
+      const amplitude = height * layer.amp;
+      const phase = time * layer.speed;
+      const step = Math.max(6, width / 110);
 
-      ctx.beginPath();
-      let started = false;
+      const points: Array<[number, number]> = [];
       for (let x = -step; x <= width + step; x += step) {
+        const t = (x / width) * Math.PI * 2 * layer.freq;
         const y =
           baseY +
-          Math.sin((x / width) * Math.PI * 2.1 + phase) * amplitude +
-          Math.sin((x / width) * Math.PI * 5.3 - phase * 0.8) * amplitude * 0.32;
-        if (started) ctx.lineTo(x, y);
-        else {
-          ctx.moveTo(x, y);
-          started = true;
-        }
+          Math.sin(t + phase) * amplitude +
+          Math.sin(t * 2.3 - phase * 1.6) * amplitude * 0.35 +
+          Math.sin(t * 0.55 + phase * 0.6) * amplitude * 0.5;
+        points.push([x, y]);
       }
 
-      ctx.strokeStyle = ink;
-      ctx.globalAlpha = Math.max(0.06, 0.3 - layer * 0.045);
+      if (points.length < 2) continue;
+
+      const gradient = ctx.createLinearGradient(0, baseY - amplitude * 2, 0, height);
+      gradient.addColorStop(0, layer.color);
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let index = 1; index < points.length; index += 1) {
+        ctx.lineTo(points[index][0], points[index][1]);
+      }
+      ctx.lineTo(width + step, height);
+      ctx.lineTo(-step, height);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let index = 1; index < points.length; index += 1) {
+        ctx.lineTo(points[index][0], points[index][1]);
+      }
+      ctx.strokeStyle = layer.line;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-
-    ctx.globalAlpha = 1;
   };
 
   const resize = (): void => {

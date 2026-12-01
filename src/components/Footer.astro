@@ -3,12 +3,22 @@ import { brand, contact } from "../config/site";
 import Icon from "./Icon.astro";
 
 const year = new Date().getFullYear();
+const socials = [
+  contact.telegram ? { href: contact.telegram, label: "Telegram" } : null,
+  contact.whatsapp ? { href: contact.whatsapp, label: "WhatsApp" } : null,
+].filter((item): item is { href: string; label: string } => item !== null);
 ---
 
 <footer class="footer">
   <div class="container">
     <div class="footer__top">
-      <span class="footer__brand">{brand.wordmark}</span>
+      <div>
+        <span class="footer__brand">{brand.wordmark}</span>
+        <p class="footer__address">
+          {contact.addressShort}
+          {contact.addressNote && <span>{contact.addressNote}</span>}
+        </p>
+      </div>
       <p class="footer__note">
         Каталог собирается из таблицы магазина: цены и наличие обновляются автоматически.
         Информация на сайте не является публичной офертой.
@@ -17,12 +27,14 @@ const year = new Date().getFullYear();
 
     <div class="footer__bottom">
       <span>© {year} {brand.name}</span>
-      <span>
+      <span class="footer__links">
         <a href={contact.phoneHref}>{contact.phone}</a>
-        <span aria-hidden="true"> · </span>
-        <a href={contact.telegram} rel="noopener noreferrer" target="_blank">Telegram</a>
-        <span aria-hidden="true"> · </span>
-        <a href={contact.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp</a>
+        {socials.map((item) => (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a href={item.href} rel="noopener noreferrer" target="_blank">{item.label}</a>
+          </>
+        ))}
       </span>
     </div>
   </div>

@@ -203,9 +203,21 @@ function openProduct(id: string): void {
 
   renderDialog(pool);
 
+  // Chrome сбрасывает прокрутку документа при showModal(): запоминаем позицию и возвращаем её.
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  const rootStyle = document.documentElement.style;
+  const previousBehavior = rootStyle.scrollBehavior;
+  rootStyle.scrollBehavior = "auto";
+
   dialog.showModal();
   document.documentElement.classList.add("dialog-open");
-  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.focus();
+  window.scrollTo(scrollX, scrollY);
+  window.requestAnimationFrame(() => {
+    rootStyle.scrollBehavior = previousBehavior;
+  });
+
+  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.focus({ preventScroll: true });
 }
 
 function renderDialog(pool: Variant[]): void {

@@ -74,6 +74,7 @@ const preload = [
 
     <script is:inline>
       (() => {
+        document.documentElement.classList.add("js");
         try {
           const stored = localStorage.getItem("theme");
           if (stored === "dark" || stored === "light") {

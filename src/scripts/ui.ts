@@ -77,6 +77,105 @@ export function initSpread(): void {
   });
 }
 
+/** Мобильное меню: кнопка-бургер, закрытие по ссылке, Escape и клику вне. */
+export function initMenu(): void {
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-menu]");
+  if (!toggle || !menu) return;
+
+  const setOpen = (open: boolean): void => {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    menu.hidden = !open;
+  };
+
+  toggle.addEventListener("click", () => {
+    setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  for (const link of menu.querySelectorAll("[data-menu-link]")) {
+    link.addEventListener("click", () => setOpen(false));
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (menu.hidden) return;
+    const target = event.target as Node;
+    if (!menu.contains(target) && !toggle.contains(target)) setOpen(false);
+  });
+
+  window
+    .matchMedia("(min-width: 901px)")
+    .addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
+}
+
+/** Аккордеон вопросов: плавное раскрытие, как в референсе faq-tabs. */
+export function initAccordion(): void {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".faq__q")];
+  if (buttons.length === 0) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const button of buttons) {
+    const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!panel) continue;
+
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-expanded") === "true") {
+        collapse(button, panel, reduced.matches);
+      } else {
+        expand(button, panel, reduced.matches);
+      }
+    });
+  }
+}
+
+function expand(button: HTMLButtonElement, panel: HTMLElement, reduced: boolean): void {
+  button.setAttribute("aria-expanded", "true");
+  panel.hidden = false;
+  panel.classList.add("is-open");
+
+  if (reduced) return;
+
+  const height = panel.scrollHeight;
+  panel.animate(
+    [
+      { height: "0px", opacity: 0.25 },
+      { height: `${height}px`, opacity: 1 },
+    ],
+    { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+  );
+}
+
+function collapse(button: HTMLButtonElement, panel: HTMLElement, reduced: boolean): void {
+  button.setAttribute("aria-expanded", "false");
+
+  if (reduced) {
+    panel.classList.remove("is-open");
+    panel.hidden = true;
+    return;
+  }
+
+  const height = panel.scrollHeight;
+  const animation = panel.animate(
+    [
+      { height: `${height}px`, opacity: 1 },
+      { height: "0px", opacity: 0 },
+    ],
+    { duration: 240, easing: "cubic-bezier(0.4, 0, 1, 1)" },
+  );
+
+  animation.onfinish = () => {
+    panel.classList.remove("is-open");
+    panel.hidden = true;
+  };
+}
+
 /** Табы в блоке вопросов: клики, стрелки, Home/End. */
 export function initTabs(): void {
   const list = document.querySelector<HTMLElement>('[role="tablist"]');

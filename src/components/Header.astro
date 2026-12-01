@@ -27,10 +27,37 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
         <Icon name="sun" size={17} class="theme-icon theme-icon--sun" />
       </button>
 
-      <a class="btn btn--sm" href={contact.phoneHref} aria-label={`Позвонить: ${contact.phone}`}>
+      <a class="btn btn--sm header__phone" href={contact.phoneHref} aria-label={`Позвонить: ${contact.phone}`}>
         <Icon name="phone" size={16} />
         <span class="header__phone-label">{contact.phone}</span>
       </a>
+
+      <button
+        class="icon-btn menu-toggle"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Открыть меню"
+      >
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
     </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+    <nav class="mobile-menu__nav" aria-label="Меню сайта">
+      {nav.map((item) => <a href={item.href} data-menu-link>{item.label}</a>)}
+    </nav>
+
+    <a class="btn mobile-menu__call" href={contact.phoneHref}>
+      <Icon name="phone" size={16} />
+      {contact.phone}
+    </a>
+
+    <p class="mobile-menu__address">
+      {contact.addressShort}
+      {contact.addressNote && <span>{contact.addressNote}</span>}
+    </p>
   </div>
 </header>
