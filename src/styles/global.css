@@ -2193,6 +2193,24 @@ p {
 
 /* --------------------------- служебные правила ---------------------------- */
 
+/* Полосы прокрутки скрыты, прокрутка остаётся: колесо, тачпад, свайп и клавиатура. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 [hidden] {
   display: none !important;
 }
