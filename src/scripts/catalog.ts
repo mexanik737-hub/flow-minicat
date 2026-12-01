@@ -1,7 +1,6 @@
 import catalogData from "../data/catalog.json";
-import { assetUrl, formatPrice, plural, variantLabel } from "../lib/catalog";
+import { assetUrl, formatPrice, plural } from "../lib/catalog";
 import type { Catalog, Product, Variant } from "../lib/catalog";
-import { contact } from "../config/site";
 
 const catalog = catalogData as Catalog;
 const productsById = new Map(catalog.products.map((product) => [product.id, product]));
@@ -266,7 +265,6 @@ function renderDialog(pool: Variant[]): void {
   }
 
   updateMedia(variant);
-  updateMessengerLink(variant);
 }
 
 function buildOptions(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement {
@@ -395,15 +393,6 @@ function updateMedia(variant: Variant | null): void {
       media.append(fallback);
     }
   }
-}
-
-function updateMessengerLink(variant: Variant | null): void {
-  if (!dialog || !currentProduct) return;
-  const link = qs<HTMLAnchorElement>("[data-pdp-wa]", dialog);
-  if (!link) return;
-  const label = variant ? variantLabel(variant) : "";
-  const text = `Здравствуйте! Интересует «${currentProduct.title}»${label ? ` — ${label}` : ""}.`;
-  link.href = `${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
 function unique(values: string[]): string[] {

@@ -28,15 +28,18 @@ import { contact } from "../config/site";
           <Icon name="phone" size={16} />
           Позвонить
         </a>
-        <a
-          class="btn btn--ghost"
-          href={contact.whatsapp}
-          data-pdp-wa
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Написать в WhatsApp
-        </a>
+        {
+          contact.telegram && (
+            <a
+              class="btn btn--ghost"
+              href={contact.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Написать в Telegram
+            </a>
+          )
+        }
       </div>
 
       <p class="pdp__hint">

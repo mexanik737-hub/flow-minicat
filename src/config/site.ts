@@ -22,14 +22,12 @@ export const contact: ShopContact = {
   address: "Москва, Зеленоград, Георгиевский пр-т, 37к2",
   addressShort: "Георгиевский пр-т, 37к2",
   addressNote: "",
-  mapUrl:
-    "https://yandex.ru/maps/?text=" +
-    encodeURIComponent("Москва, Зеленоград, Георгиевский проспект, 37к2"),
+  mapUrl: "https://yandex.ru/maps/-/CXs3i65j",
   hours: "Ежедневно, 09:00 — 21:00",
   delivery: "Доставка по городу — от 1 часа, самовывоз в день заказа",
   email: "",
-  telegram: "",
-  whatsapp: "https://wa.me/79162257117",
+  telegram: "https://t.me/zelflower_chatbot",
+  whatsapp: "",
 };
 
 export const brand = {
