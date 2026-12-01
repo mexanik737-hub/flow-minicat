@@ -25,7 +25,7 @@ const totalLabel = `${catalog.stats.products} ${plural(
   <div class="container">
     <div class="section-head">
       <h2 id="catalog-title" data-reveal="soft" style="--reveal-delay:0.06s">
-        Всё, что есть в холодильнике
+        Свежая срезка и авторские букеты
       </h2>
       <p data-reveal style="--reveal-delay:0.12s">
         Срезка, экзотика, стаффаж и авторские букеты. Выберите категорию или найдите
@@ -75,15 +75,25 @@ const totalLabel = `${catalog.stats.products} ${plural(
             Только популярные
           </label>
 
-          <div class="select">
-            <label class="visually-hidden" for="catalog-sort">Сортировка</label>
-            <select id="catalog-sort" data-sort>
-              <option value="popular">Сначала популярные</option>
-              <option value="price-asc">Цена: по возрастанию</option>
-              <option value="price-desc">Цена: по убыванию</option>
-              <option value="title">По названию</option>
-            </select>
-            <Icon name="chevron" size={16} />
+          <div class="sort" data-sort-select>
+            <button
+              class="sort__button"
+              type="button"
+              data-sort-button
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="sort-list"
+            >
+              <span data-sort-label>Сначала популярные</span>
+              <Icon name="chevron" size={16} />
+            </button>
+            <ul class="sort__list" id="sort-list" role="listbox" aria-label="Сортировка" data-sort-list hidden>
+              <li role="option" aria-selected="true" data-value="popular">Сначала популярные</li>
+              <li role="option" aria-selected="false" data-value="price-asc">Цена: по возрастанию</li>
+              <li role="option" aria-selected="false" data-value="price-desc">Цена: по убыванию</li>
+              <li role="option" aria-selected="false" data-value="title">По названию</li>
+            </ul>
+            <input type="hidden" data-sort value="popular" />
           </div>
         </div>
       </div>

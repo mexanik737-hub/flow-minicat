@@ -17,13 +17,13 @@ const stats = [
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__inner">
-    <p class="hero__place" data-reveal>{hero.place}</p>
+    <p class="hero__place" data-reveal style="--reveal-delay:0.1s">{hero.place}</p>
     <h1 class="hero__title" id="hero-title">
       <span class="spread" data-spread>
         {
           letters.map((letter, index) => (
             <span
-              style={`--spread:${/[,.!?;:]/.test(letter) ? 0 : (0.012 + index * 0.016).toFixed(3)}em;transition-delay:${index * 45}ms`}
+              style={`--spread:${/[,.!?;:]/.test(letter) ? 0 : (0.012 + index * 0.016).toFixed(3)}em;transition-delay:${index * 85}ms`}
             >
               {letter === " " ? "\u00a0" : letter}
             </span>
@@ -32,16 +32,16 @@ const stats = [
       </span>
       {
         restLines.map((line, index) => (
-          <span class="hero__line" data-reveal style={`--reveal-delay:${0.08 + index * 0.07}s`}>
+          <span class="hero__line" data-reveal style={`--reveal-delay:${0.55 + index * 0.16}s`}>
             {index === restLines.length - 1 ? <em>{line}</em> : line}
           </span>
         ))
       }
     </h1>
 
-    <p class="hero__lede" data-reveal style="--reveal-delay:0.16s">{hero.lede}</p>
+    <p class="hero__lede" data-reveal style="--reveal-delay:1.05s">{hero.lede}</p>
 
-    <div class="hero__actions" data-reveal style="--reveal-delay:0.24s">
+    <div class="hero__actions" data-reveal style="--reveal-delay:1.25s">
       <a class="btn" href="#catalog">
         {hero.primaryCta}
         <Icon name="arrow" size={16} />
@@ -56,7 +56,7 @@ const stats = [
     <div class="hero__meta">
       {
         stats.map((item, index) => (
-          <div class="hero__stat" data-reveal style={`--reveal-delay:${0.3 + index * 0.07}s`}>
+          <div class="hero__stat" data-reveal style={`--reveal-delay:${1.5 + index * 0.12}s`}>
             <b>{item.value}</b>
             <span>{item.label}</span>
           </div>

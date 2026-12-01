@@ -90,7 +90,3 @@ export function assetUrl(photo: string | null | undefined): string | null {
   if (/^https?:\/\//i.test(photo)) return photo;
   return `${basePath}/${photo.replace(/^\/+/, "")}`;
 }
-
-export function variantLabel(variant: Variant): string {
-  return [variant.number, variant.height, variant.color].filter(Boolean).join(" · ");
-}

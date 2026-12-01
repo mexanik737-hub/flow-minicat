@@ -9,6 +9,7 @@ export interface ShopContact {
   addressShort: string;
   addressNote: string;
   mapUrl: string;
+  geo: { lat: number; lon: number };
   hours: string;
   delivery: string;
   telegram: string;
@@ -21,6 +22,7 @@ export const contact: ShopContact = {
   addressShort: "Георгиевский пр-т, 37к2",
   addressNote: "",
   mapUrl: "https://yandex.ru/maps/-/CXs3i65j",
+  geo: { lat: 55.9665335, lon: 37.1511754 },
   hours: "Ежедневно, 09:00 — 20:00",
   delivery: "Доставка по городу — от 1 часа, самовывоз в день заказа",
   telegram: "https://t.me/zelflower_chatbot",

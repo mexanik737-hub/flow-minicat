@@ -9,8 +9,7 @@ interface Props {
     | "sun"
     | "moon"
     | "telegram"
-    | "pin"
-    | "clock";
+    | "pin";
   size?: number;
   strokeWidth?: number;
   class?: string;
@@ -30,7 +29,6 @@ const paths: Record<string, string> = {
   moon: '<path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"/>',
   telegram: '<path d="M21 4.4 3.4 11.2l5 1.6 1.7 5.2 2.8-3.3 4.4 3.1L21 4.4Z"/><path d="m8.4 12.8 9-6.4-6.4 8"/>',
   pin: '<path d="M12 21.2s7.2-6.4 7.2-11.2a7.2 7.2 0 1 0-14.4 0c0 4.8 7.2 11.2 7.2 11.2Z"/><circle cx="12" cy="9.8" r="2.6"/>',
-  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 6.8V12l3.4 2.2"/>',
 };
 ---
 

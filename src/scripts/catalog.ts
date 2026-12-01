@@ -37,7 +37,7 @@ export function initCatalog(): void {
   const resultCount = qs<HTMLOutputElement>("[data-result-count]");
   const searchInput = qs<HTMLInputElement>("[data-search-input]");
   const clearButton = qs<HTMLButtonElement>("[data-search-clear]");
-  const sortSelect = qs<HTMLSelectElement>("[data-sort]");
+  const sortSelect = qs<HTMLInputElement>("[data-sort]");
   const popularToggle = qs<HTMLInputElement>("[data-popular-toggle]");
   const unavailableToggle = qs<HTMLInputElement>("[data-unavailable-toggle]");
   const chips = qsa<HTMLButtonElement>(".chips [data-category]");
@@ -257,6 +257,11 @@ function renderDialog(pool: Variant[]): void {
       '<p class="pdp__hint">Позиция временно недоступна. Позвоните — подскажем, когда появится, или подберём замену.</p>';
   } else if (optionsEl) {
     optionsEl.replaceChildren(buildOptions({ numbers, heights, pool }));
+
+    // Резервируем высоту под вторую строку вариантов, чтобы диалог не «прыгал»
+    // при переключении количества, когда набор высот меняется.
+    const allHeights = unique(pool.map((variant) => variant.height).filter(Boolean));
+    dialog.classList.toggle("pdp--reserve", allHeights.length > 1);
   }
 
   const variant = pickVariant(pool);

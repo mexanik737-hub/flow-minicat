@@ -183,11 +183,17 @@ export function initMap(): void {
   if (!map || !trigger) return;
 
   trigger.addEventListener("click", () => {
+    const lat = Number(map.dataset.mapLat);
+    const lon = Number(map.dataset.mapLon);
     const query = map.dataset.mapQuery ?? "";
-    if (!query) return;
+
+    const source =
+      Number.isFinite(lat) && Number.isFinite(lon)
+        ? `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=17&pt=${lon},${lat},pm2rdm`
+        : `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(query)}&z=16`;
 
     const iframe = document.createElement("iframe");
-    iframe.src = `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(query)}&z=16`;
+    iframe.src = source;
     iframe.loading = "lazy";
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = "no-referrer-when-downgrade";
@@ -195,6 +201,97 @@ export function initMap(): void {
 
     map.classList.add("is-open");
     trigger.replaceWith(iframe);
+  });
+}
+
+/** Кастомный селект сортировки: список в стиле сайта, клавиатура, закрытие по клику вне. */
+export function initSort(): void {
+  const root = document.querySelector<HTMLElement>("[data-sort-select]");
+  if (!root) return;
+
+  const button = root.querySelector<HTMLButtonElement>("[data-sort-button]");
+  const list = root.querySelector<HTMLUListElement>("[data-sort-list]");
+  const input = document.querySelector<HTMLInputElement>("[data-sort]");
+  const label = root.querySelector<HTMLElement>("[data-sort-label]");
+  if (!button || !list || !input || !label) return;
+
+  const options = [...list.querySelectorAll<HTMLLIElement>('[role="option"]')];
+
+  const isOpen = (): boolean => !list.hidden;
+
+  const setActive = (index: number): void => {
+    options.forEach((option, position) => option.classList.toggle("is-active", position === index));
+    options[index]?.scrollIntoView({ block: "nearest" });
+  };
+
+  const open = (index = options.findIndex((option) => option.getAttribute("aria-selected") === "true")): void => {
+    list.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    setActive(Math.max(0, index));
+    options[Math.max(0, index)]?.focus();
+  };
+
+  const close = (focusButton = false): void => {
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    options.forEach((option) => option.classList.remove("is-active"));
+    if (focusButton) button.focus();
+  };
+
+  const select = (option: HTMLLIElement): void => {
+    const value = option.dataset.value ?? "";
+    for (const item of options) {
+      item.setAttribute("aria-selected", String(item === option));
+    }
+    label.textContent = option.textContent?.trim() ?? "";
+    input.value = value;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    close(true);
+  };
+
+  button.addEventListener("click", () => {
+    if (isOpen()) close(true);
+    else open();
+  });
+
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      open(event.key === "ArrowDown" ? 0 : options.length - 1);
+    }
+  });
+
+  for (const [index, option] of options.entries()) {
+    option.addEventListener("click", () => select(option));
+    option.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select(option);
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = event.key === "ArrowDown" ? (index + 1) % options.length : (index - 1 + options.length) % options.length;
+        setActive(next);
+        options[next].focus();
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : options.length - 1;
+        setActive(next);
+        options[next].focus();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      }
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!isOpen()) return;
+    const target = event.target as Node;
+    if (!root.contains(target)) close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) close(true);
   });
 }
 

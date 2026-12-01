@@ -6,6 +6,7 @@ import {
   initMap,
   initMenu,
   initReveal,
+  initSort,
   initSpread,
   initTabs,
   initTheme,
@@ -20,6 +21,7 @@ function boot(): void {
   initBackdrop();
   initTabs();
   initAccordion();
+  initSort();
   initMap();
   initCatalog();
 }
