@@ -254,9 +254,7 @@ function renderDialog(pool: Variant[]): void {
     optionsEl.innerHTML =
       '<p class="pdp__hint">Позиция временно недоступна. Позвоните — подскажем, когда появится, или подберём замену.</p>';
   } else if (optionsEl) {
-    optionsEl.replaceChildren(
-      ...buildGroups({ numbers, heights, pool }),
-    );
+    optionsEl.replaceChildren(buildOptions({ numbers, heights, pool }));
   }
 
   const variant = pickVariant(pool);
@@ -271,75 +269,96 @@ function renderDialog(pool: Variant[]): void {
   updateMessengerLink(variant);
 }
 
-function buildGroups(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement[] {
-  const { numbers, heights } = input;
-  const nodes: HTMLElement[] = [];
+function buildOptions(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement {
+  const wrapper = document.createElement("div");
+  wrapper.className = "pdp__options";
 
-  const createGroup = (label: string, values: string[], selected: string, onPick: (value: string) => void): HTMLElement => {
-    const group = document.createElement("div");
-    group.className = "pdp__group";
+  const rows: HTMLElement[] = [];
 
-    const heading = document.createElement("h3");
-    heading.textContent = label;
-    group.append(heading);
-
-    const list = document.createElement("div");
-    list.className = "opt-list";
-
-    for (const value of values) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "opt";
-      button.textContent = value;
-      button.setAttribute("aria-pressed", String(value === selected));
-      button.addEventListener("click", () => {
-        onPick(value);
-        if (currentProduct) renderDialog(input.pool);
-      });
-      list.append(button);
-    }
-
-    group.append(list);
-    return group;
-  };
-
-  if (numbers.length > 1) {
-    nodes.push(
-      createGroup("Количество", numbers, selection.number, (value) => {
-        selection.number = value;
-        const allowed = unique(
-          input.pool.filter((variant) => variant.number === value).map((variant) => variant.height),
-        );
-        if (!allowed.includes(selection.height)) selection.height = allowed[0] ?? "";
+  if (input.numbers.length > 0) {
+    rows.push(
+      createOptionRow({
+        label: "Количество",
+        values: input.numbers,
+        selected: selection.number,
+        pool: input.pool,
+        onPick: (value) => {
+          selection.number = value;
+          const allowed = unique(
+            input.pool
+              .filter((variant) => variant.number === value)
+              .map((variant) => variant.height),
+          );
+          if (!allowed.includes(selection.height)) selection.height = allowed[0] ?? "";
+        },
       }),
     );
-  } else if (numbers.length === 1) {
-    nodes.push(staticLine("Количество", numbers[0]));
   }
 
-  if (heights.length > 1) {
-    nodes.push(
-      createGroup("Высота стебля", heights, selection.height, (value) => {
-        selection.height = value;
+  if (input.heights.length > 0) {
+    rows.push(
+      createOptionRow({
+        label: "Высота",
+        values: input.heights,
+        selected: selection.height,
+        pool: input.pool,
+        onPick: (value) => {
+          selection.height = value;
+        },
       }),
     );
-  } else if (heights.length === 1) {
-    nodes.push(staticLine("Высота стебля", heights[0]));
   }
 
-  return nodes;
+  wrapper.append(...rows);
+  return wrapper;
 }
 
-function staticLine(label: string, value: string): HTMLElement {
-  const group = document.createElement("div");
-  group.className = "pdp__group";
-  const heading = document.createElement("h3");
-  heading.textContent = label;
-  const text = document.createElement("p");
-  text.className = "pdp__hint";
-  text.textContent = value;
-  group.append(heading, text);
-  return group;
+interface OptionRow {
+  label: string;
+  values: string[];
+  selected: string;
+  pool: Variant[];
+  onPick: (value: string) => void;
+}
+
+/** Одна строка «метка — значение»: и для чипов, и для единственного значения. */
+function createOptionRow({ label, values, selected, pool, onPick }: OptionRow): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "pdp__row";
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", label);
+
+  const labelEl = document.createElement("span");
+  labelEl.className = "pdp__label";
+  labelEl.textContent = label;
+  row.append(labelEl);
+
+  if (values.length === 1) {
+    const value = document.createElement("span");
+    value.className = "pdp__static-value";
+    value.textContent = values[0];
+    row.append(value);
+    return row;
+  }
+
+  const list = document.createElement("div");
+  list.className = "pdp__opts";
+
+  for (const value of values) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "opt";
+    button.textContent = value;
+    button.setAttribute("aria-pressed", String(value === selected));
+    button.addEventListener("click", () => {
+      onPick(value);
+      if (currentProduct) renderDialog(pool);
+    });
+    list.append(button);
+  }
+
+  row.append(list);
+  return row;
 }
 
 function pickVariant(pool: Variant[]): Variant | null {
