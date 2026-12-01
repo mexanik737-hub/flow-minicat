@@ -1,34 +1,12 @@
 ---
 import Icon from "./Icon.astro";
 import { contact, hero } from "../config/site";
+import { buildSpread } from "../lib/spread";
 import catalogData from "../data/catalog.json";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
-
-// Каждая строка заголовка собирается по буквам: буквы проявляются каскадом,
-// а расстояние между ними растёт от начала строки к концу.
-// Суммарную разрядку строки держим постоянной, иначе длинные строки переносятся.
-const SPREAD_TOTAL = 0.36; // em на строку
-const escapeHtml = (value: string): string =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-let cursor = 0;
-const titleLines = hero.title.map((line, lineIndex) => {
-  const chars = [...line];
-  const maxGap = chars.length > 1 ? (2 * SPREAD_TOTAL) / chars.length : 0;
-  const html = chars
-    .map((char, position) => {
-      const delay = cursor * 40;
-      cursor += 1;
-      const spread = /[,.!?;:]/.test(char) ? 0 : (maxGap * position) / Math.max(1, chars.length - 1);
-      const content = escapeHtml(char === " " ? "\u00a0" : char);
-      return `<span style="--spread:${spread.toFixed(3)}em;transition-delay:${delay}ms">${content}</span>`;
-    })
-    .join("");
-
-  return { html, italic: lineIndex === hero.title.length - 1 };
-});
+const title = buildSpread(hero.title, { step: 40, total: 0.36 });
 
 const stats = [
   { value: String(catalog.stats.available), label: "позиций в наличии" },
@@ -37,13 +15,13 @@ const stats = [
 ];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" data-sequence aria-labelledby="hero-title">
   <div class="container hero__inner">
-    <p class="hero__place" data-reveal style="--reveal-delay:0.1s">{hero.place}</p>
+    <p class="hero__place" data-reveal data-reveal-immediate style="--reveal-delay:0.1s">{hero.place}</p>
 
     <h1 class="hero__title" id="hero-title">
       {
-        titleLines.map(({ html, italic }) => (
+        title.lines.map(({ html, italic }) => (
           <span class={`hero__line${italic ? " hero__line--italic" : ""}`}>
             <span class="spread" data-spread set:html={html} />
           </span>
@@ -51,9 +29,9 @@ const stats = [
       }
     </h1>
 
-    <p class="hero__lede" data-reveal style="--reveal-delay:1.5s">{hero.lede}</p>
+    <p class="hero__lede" data-reveal style="--reveal-delay:0.06s">{hero.lede}</p>
 
-    <div class="hero__actions" data-reveal style="--reveal-delay:1.7s">
+    <div class="hero__actions" data-reveal style="--reveal-delay:0.16s">
       <a class="btn" href="#catalog">
         {hero.primaryCta}
         <Icon name="arrow" size={16} />
@@ -68,7 +46,7 @@ const stats = [
     <div class="hero__meta">
       {
         stats.map((item, index) => (
-          <div class="hero__stat" data-reveal style={`--reveal-delay:${1.9 + index * 0.12}s`}>
+          <div class="hero__stat" data-reveal style={`--reveal-delay:${0.28 + index * 0.09}s`}>
             <b>{item.value}</b>
             <span>{item.label}</span>
           </div>

@@ -2,25 +2,33 @@
 import { contact } from "../config/site";
 import Icon from "./Icon.astro";
 import catalogData from "../data/catalog.json";
+import { buildSpread } from "../lib/spread";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
+const title = buildSpread(["Соберём букет,", "пока вы едете"], { step: 26, total: 0.3 });
 ---
 
-<section class="section contacts" id="contacts" aria-labelledby="contacts-title">
+<section class="section contacts" id="contacts" data-sequence aria-labelledby="contacts-title">
   <div class="container">
     <div class="contacts__grid">
-      <div data-reveal style="--reveal-delay:0.05s">
+      <div>
         <h2 id="contacts-title" class="contacts__title">
-          Соберём букет,<br /><em>пока вы едете</em>
+          {
+            title.lines.map(({ html, italic }) => (
+              <span class={`contacts__line${italic ? " contacts__line--italic" : ""}`}>
+                <span class="spread" data-spread set:html={html} />
+              </span>
+            ))
+          }
         </h2>
 
-        <a class="contacts__phone" href={contact.phoneHref}>
+        <a class="contacts__phone" href={contact.phoneHref} data-reveal style="--reveal-delay:0.05s">
           <Icon name="phone" size={26} />
           {contact.phone}
         </a>
 
-        <div class="socials">
+        <div class="socials" data-reveal style="--reveal-delay:0.14s">
           {
             contact.telegram && (
               <a

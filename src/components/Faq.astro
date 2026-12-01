@@ -1,13 +1,18 @@
 ---
 import { faqTopics } from "../config/site";
+import { buildSpread } from "../lib/spread";
+
+const head = buildSpread(["Коротко о важном"], { step: 26, total: 0.3 });
 ---
 
-<section class="section" id="faq" aria-labelledby="faq-title">
+<section class="section" id="faq" data-sequence aria-labelledby="faq-title">
   <div class="container">
     <div class="faq">
       <div class="section-head">
-        <h2 id="faq-title" data-reveal="soft" style="--reveal-delay:0.06s">Коротко о важном</h2>
-        <p data-reveal style="--reveal-delay:0.12s">
+        <h2 id="faq-title">
+          <span class="spread" data-spread set:html={head.lines[0].html} />
+        </h2>
+        <p data-reveal style="--reveal-delay:0.1s">
           Доставка, оплата, свежесть и работа каталога. Если ответа нет — позвоните,
           мы на связи весь день.
         </p>

@@ -1,12 +1,17 @@
 ---
 import { steps } from "../config/site";
+import { buildSpread } from "../lib/spread";
+
+const head = buildSpread(["Три шага до букета"], { step: 26, total: 0.3 });
 ---
 
-<section class="section" id="how" aria-labelledby="how-title">
+<section class="section" id="how" data-sequence aria-labelledby="how-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="how-title" data-reveal="soft" style="--reveal-delay:0.06s">Три шага до букета</h2>
-      <p data-reveal style="--reveal-delay:0.12s">
+      <h2 id="how-title">
+        <span class="spread" data-spread set:html={head.lines[0].html} />
+      </h2>
+      <p data-reveal style="--reveal-delay:0.1s">
         Без корзины и регистрации: каталог показывает цены и варианты, заказ подтверждает
         менеджер по телефону.
       </p>

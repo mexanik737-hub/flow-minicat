@@ -786,6 +786,10 @@ p {
 }
 
 /* gradual spacing: буквы расходятся статично, появляются каскадом */
+.spread {
+  display: block;
+}
+
 .spread span {
   display: inline-block;
   margin-right: var(--spread, 0.02em);
@@ -1341,6 +1345,12 @@ p {
 .pdp:not([open]) {
   opacity: 0;
   transform: translateY(18px) scale(0.985);
+  transition-duration: 0.34s;
+}
+
+/* закрытие быстрее открытия: затемнение уходит раньше карточки */
+.pdp:not([open])::backdrop {
+  transition-duration: 0.16s;
 }
 
 @starting-style {
@@ -2150,21 +2160,15 @@ p {
     box-shadow 0.3s var(--ease);
 }
 
-.js [data-reveal="soft"] {
-  filter: blur(7px);
-}
-
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] {
     opacity: 1;
     transform: none;
-    filter: none;
     transition: none;
   }
 }
@@ -2220,6 +2224,15 @@ html.dialog-open {
   line-height: 1.02;
   max-width: 18ch;
   margin: 0.5rem 0 0.5rem;
+}
+
+.contacts__line {
+  display: block;
+}
+
+.contacts__line--italic {
+  font-style: italic;
+  font-weight: 400;
 }
 
 .pdp__close {

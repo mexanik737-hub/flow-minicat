@@ -8,7 +8,7 @@ import {
   initMenu,
   initReveal,
   initSort,
-  initSpread,
+  initStepArrows,
   initTabs,
   initTheme,
 } from "./ui";
@@ -18,8 +18,8 @@ function boot(): void {
   initTheme();
   initHeader();
   initMenu();
-  initSpread();
   initReveal();
+  initStepArrows();
   initBackdrop();
   initTabs();
   initAccordion();

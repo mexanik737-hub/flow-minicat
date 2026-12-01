@@ -43,15 +43,33 @@ export function initHeader(): void {
   window.addEventListener("scroll", update, { passive: true });
 }
 
-/** Появление блоков при прокрутке. */
+/** Длительность CSS-перехода одной буквы заголовка (см. `.spread span`). */
+const SPREAD_LETTER_MS = 1250;
+
+/**
+ * Появление блоков. Заголовки секций собираются по буквам: пока заголовок
+ * не проявился, содержимое секции не показываем даже при прокрутке.
+ */
 export function initReveal(): void {
   const items = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+  const sequences = [...document.querySelectorAll<HTMLElement>("[data-sequence]")];
+  const spreads = [...document.querySelectorAll<HTMLElement>("[data-spread]")];
   if (items.length === 0) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !("IntersectionObserver" in window)) {
     for (const item of items) item.classList.add("is-visible");
+    for (const spread of spreads) spread.classList.add("is-ready");
     return;
+  }
+
+  const gated = new Set<HTMLElement>();
+  for (const sequence of sequences) {
+    for (const item of sequence.querySelectorAll<HTMLElement>(
+      "[data-reveal]:not([data-reveal-immediate])",
+    )) {
+      gated.add(item);
+    }
   }
 
   const observer = new IntersectionObserver(
@@ -66,22 +84,93 @@ export function initReveal(): void {
   );
 
   whenConsentReady(() => {
-    for (const item of items) observer.observe(item);
+    for (const item of items) {
+      if (!gated.has(item)) observer.observe(item);
+    }
+
+    for (const sequence of sequences) {
+      const spreadList = [...sequence.querySelectorAll<HTMLElement>("[data-spread]")];
+      const inner = [...sequence.querySelectorAll<HTMLElement>("[data-reveal]")].filter((item) =>
+        gated.has(item),
+      );
+
+      const reveal = (): void => {
+        sequence.classList.add("is-sequence-ready");
+        for (const item of inner) observer.observe(item);
+      };
+
+      if (spreadList.length === 0) {
+        reveal();
+        continue;
+      }
+
+      let lastDelay = 0;
+      for (const spread of spreadList) {
+        for (const letter of spread.querySelectorAll<HTMLElement>("span[style]")) {
+          lastDelay = Math.max(lastDelay, Number.parseFloat(letter.style.transitionDelay) || 0);
+        }
+      }
+      const total = lastDelay + SPREAD_LETTER_MS;
+
+      const spreadObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            spreadObserver.disconnect();
+            for (const spread of spreadList) spread.classList.add("is-ready");
+            window.setTimeout(reveal, total);
+          }
+        },
+        { threshold: 0.2, rootMargin: "0px 0px -6% 0px" },
+      );
+
+      spreadObserver.observe(spreadList[0]);
+    }
   });
 }
 
-/** Разрядка букв в заголовке hero. */
-export function initSpread(): void {
-  const targets = [...document.querySelectorAll<HTMLElement>("[data-spread]")];
-  if (targets.length === 0) return;
+/** Стрелки между шагами: ставим сразу после заголовка шага, на его уровне. */
+export function initStepArrows(): void {
+  const steps = [...document.querySelectorAll<HTMLElement>(".step")];
+  if (steps.length < 2) return;
 
-  whenConsentReady(() => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        for (const target of targets) target.classList.add("is-ready");
-      });
-    });
-  });
+  const place = (): void => {
+    for (const step of steps) {
+      const arrow = step.querySelector<HTMLElement>(".step__arrow");
+      const title = step.querySelector<HTMLElement>("h3");
+      if (!arrow || !title) continue;
+      if (getComputedStyle(arrow).display === "none") continue;
+
+      const stepRect = step.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const next = step.nextElementSibling?.getBoundingClientRect();
+
+      // h3 занимает всю колонку, поэтому правый край текста меряем по диапазону.
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const textRects = [...range.getClientRects()];
+      const textRight = textRects.length
+        ? Math.max(...textRects.map((rect) => rect.right))
+        : titleRect.right;
+
+      const left = textRight - stepRect.left + 16;
+      const end = (next ? next.left - stepRect.left : stepRect.width) - 10;
+      const width = Math.max(48, end - left);
+      const height = (width * 32) / 220;
+
+      arrow.style.left = `${left}px`;
+      arrow.style.width = `${width}px`;
+      arrow.style.top = `${titleRect.top - stepRect.top + titleRect.height / 2 - height / 2}px`;
+    }
+  };
+
+  const run = (): void => {
+    window.requestAnimationFrame(place);
+  };
+
+  run();
+  window.addEventListener("resize", run);
+  document.fonts?.ready.then(run).catch(() => undefined);
 }
 
 /** Мобильное меню: кнопка-бургер, закрытие по ссылке, Escape и клику вне. */
