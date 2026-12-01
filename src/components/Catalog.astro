@@ -1,0 +1,113 @@
+---
+import catalogData from "../data/catalog.json";
+import Icon from "./Icon.astro";
+import ProductCard from "./ProductCard.astro";
+import ProductDialog from "./ProductDialog.astro";
+import { plural } from "../lib/catalog";
+import type { Catalog } from "../lib/catalog";
+
+const catalog = catalogData as Catalog;
+
+const products = [...catalog.products].sort((a, b) => {
+  if (a.popular !== b.popular) return a.popular ? -1 : 1;
+  return Number(a.id) - Number(b.id);
+});
+
+const totalLabel = `${catalog.stats.products} ${plural(
+  catalog.stats.products,
+  "позиция",
+  "позиции",
+  "позиций",
+)}`;
+---
+
+<section class="section catalog" id="catalog" aria-labelledby="catalog-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Каталог</p>
+      <h2 id="catalog-title">Всё, что есть в холодильнике</h2>
+      <p>
+        Срезка, экзотика, стаффаж и авторские букеты. Выберите категорию или найдите
+        название — цены подтягиваются из таблицы магазина.
+      </p>
+    </div>
+
+    <div class="catalog__toolbar">
+      <div class="search">
+        <Icon name="search" size={18} />
+        <label class="visually-hidden" for="catalog-search">Поиск по каталогу</label>
+        <input
+          id="catalog-search"
+          type="search"
+          data-search-input
+          placeholder="Найти цветок, букет или категорию"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="search__clear" type="button" data-search-clear aria-label="Очистить поиск">
+          <Icon name="close" size={16} />
+        </button>
+      </div>
+
+      <div class="toolbar__row">
+        <div class="chips" role="group" aria-label="Категории">
+          <button class="chip" type="button" data-category="all" aria-pressed="true">
+            Все <span>{catalog.stats.products}</span>
+          </button>
+          {
+            catalog.categories.map((category) => (
+              <button
+                class="chip"
+                type="button"
+                data-category={category.slug}
+                aria-pressed="false"
+              >
+                {category.title} <span>{category.count}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="toolbar__controls">
+          <label class="toggle">
+            <input type="checkbox" data-popular-toggle />
+            Только популярные
+          </label>
+
+          <div class="select">
+            <label class="visually-hidden" for="catalog-sort">Сортировка</label>
+            <select id="catalog-sort" data-sort>
+              <option value="popular">Сначала популярные</option>
+              <option value="price-asc">Цена: по возрастанию</option>
+              <option value="price-desc">Цена: по убыванию</option>
+              <option value="title">По названию</option>
+            </select>
+            <Icon name="chevron" size={16} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-line">
+      <output data-result-count aria-live="polite">{totalLabel}</output>
+      <label class="toggle">
+        <input type="checkbox" data-unavailable-toggle />
+        Показать под заказ
+      </label>
+    </div>
+
+    <div class="grid" data-grid>
+      {products.map((product) => <ProductCard product={product} />)}
+
+      <div class="empty" data-empty hidden>
+        <strong>Ничего не нашлось</strong>
+        <p>Попробуйте другой запрос или сбросьте фильтры.</p>
+        <button class="btn btn--ghost btn--sm" type="button" data-reset>
+          Сбросить фильтры
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ProductDialog />

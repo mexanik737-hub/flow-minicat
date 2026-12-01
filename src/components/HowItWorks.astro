@@ -1,0 +1,28 @@
+---
+import { steps } from "../config/site";
+---
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Как заказать</p>
+      <h2 id="how-title">Три шага до букета</h2>
+      <p>
+        Без корзины и регистрации: каталог показывает цены и варианты, заказ подтверждает
+        менеджер по телефону.
+      </p>
+    </div>
+
+    <div class="steps">
+      {
+        steps.map((step, index) => (
+          <article class="step" data-reveal>
+            <span class="step__num">{String(index + 1).padStart(2, "0")}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

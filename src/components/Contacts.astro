@@ -1,0 +1,71 @@
+---
+import { contact } from "../config/site";
+import Icon from "./Icon.astro";
+import catalogData from "../data/catalog.json";
+import type { Catalog } from "../lib/catalog";
+
+const catalog = catalogData as Catalog;
+const updated = new Date(catalog.generatedAt).toLocaleDateString("ru-RU", {
+  day: "numeric",
+  month: "long",
+});
+---
+
+<section class="section contacts" id="contacts" aria-labelledby="contacts-title">
+  <div class="container">
+    <div class="contacts__grid">
+      <div>
+        <p class="eyebrow">Контакты</p>
+        <h2 id="contacts-title" class="contacts__title">
+          Соберём букет,<br /><em>пока вы едете</em>
+        </h2>
+
+        <a class="contacts__phone" href={contact.phoneHref}>
+          <Icon name="phone" size={26} />
+          {contact.phone}
+        </a>
+
+        <p class="hero__note">{contact.delivery}</p>
+
+        <div class="socials">
+          <a class="btn btn--ghost btn--sm" href={contact.whatsapp} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={16} />
+            WhatsApp
+          </a>
+          <a class="btn btn--ghost btn--sm" href={contact.telegram} target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" size={16} />
+            Telegram
+          </a>
+          <a class="btn btn--ghost btn--sm" href={`mailto:${contact.email}`}>
+            {contact.email}
+          </a>
+        </div>
+      </div>
+
+      <dl class="contacts__list">
+        <div>
+          <dt>Адрес</dt>
+          <dd>
+            <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer">{contact.address}</a><br />
+            <span class="hero__note">{contact.addressNote}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Часы работы</dt>
+          <dd>{contact.hours}</dd>
+        </div>
+        <div>
+          <dt>Доставка</dt>
+          <dd>{contact.delivery}</dd>
+        </div>
+        <div>
+          <dt>Каталог</dt>
+          <dd>
+            {catalog.stats.products} позиций, {catalog.categories.length} категорий.
+            Обновлено {updated}.
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>

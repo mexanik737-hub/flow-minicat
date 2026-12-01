@@ -1,0 +1,36 @@
+---
+import Icon from "./Icon.astro";
+import { brand, contact, nav } from "../config/site";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a class="wordmark" href={base} aria-label={`${brand.name} — на главную`}>
+      {brand.wordmark}
+      <small>{brand.tagline}</small>
+    </a>
+
+    <nav class="nav" aria-label="Основная навигация">
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="header__actions">
+      <button
+        class="icon-btn"
+        type="button"
+        data-theme-toggle
+        aria-label="Переключить светлую и тёмную тему"
+      >
+        <Icon name="moon" size={17} class="theme-icon theme-icon--moon" />
+        <Icon name="sun" size={17} class="theme-icon theme-icon--sun" />
+      </button>
+
+      <a class="btn btn--sm" href={contact.phoneHref} aria-label={`Позвонить: ${contact.phone}`}>
+        <Icon name="phone" size={16} />
+        <span class="header__phone-label">{contact.phone}</span>
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,25 @@
+{
+  "name": "flower-shop-catalog",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Одностраничный сайт-каталог цветочного магазина: Astro + TypeScript, данные из Google Sheets, хостинг независимый",
+  "scripts": {
+    "dev": "astro dev",
+    "sync": "node scripts/sync-sheets.mjs",
+    "build": "npm run sync && astro build",
+    "build:offline": "astro build",
+    "check": "astro check",
+    "preview": "astro preview"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

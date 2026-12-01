@@ -1,0 +1,82 @@
+---
+import Botanical from "./Botanical.astro";
+import { assetUrl, formatPrice, normalize, plural } from "../lib/catalog";
+import type { Product } from "../lib/catalog";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const photo = assetUrl(product.photo);
+const price = formatPrice(product.priceFrom);
+const variantsLabel =
+  product.activeVariantCount > 1
+    ? `${product.activeVariantCount} ${plural(product.activeVariantCount, "вариант", "варианта", "вариантов")}`
+    : "";
+const searchText = normalize(
+  [product.title, product.category, product.description].join(" "),
+);
+---
+
+<article
+  class="card"
+  data-product
+  data-id={product.id}
+  data-category={product.categorySlug}
+  data-available={product.available ? "1" : "0"}
+  data-popular={product.popular ? "1" : "0"}
+  data-price={product.priceFrom ?? 0}
+  data-title={product.title}
+  data-search={searchText}
+>
+  <div class="card__media">
+    {
+      photo ? (
+        <img
+          src={photo}
+          alt={product.title}
+          width="800"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="placeholder">
+          <Botanical seed={product.id} />
+        </div>
+      )
+    }
+    {product.popular && <span class="card__badge">Популярное</span>}
+    {!product.available && <span class="card__badge card__badge--muted">Под заказ</span>}
+  </div>
+
+  <div class="card__body">
+    <span class="card__cat">{product.category}</span>
+    <h3 class="card__title">{product.title}</h3>
+    <div class="card__foot">
+      <span class="card__price">
+        {
+          product.available ? (
+            <>
+              <small>от </small>
+              <b>{price}</b>
+            </>
+          ) : (
+            <b>по запросу</b>
+          )
+        }
+      </span>
+      {variantsLabel && <span class="card__variants">{variantsLabel}</span>}
+    </div>
+  </div>
+
+  <button
+    class="card__hit"
+    type="button"
+    data-open={product.id}
+    aria-label={`Открыть карточку: ${product.title}`}
+  >
+  </button>
+</article>

@@ -1,0 +1,91 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Пересборка из Google Sheets каждые 3 часа: цены и наличие обновляются сами.
+    - cron: "0 */3 * * *"
+  repository_dispatch:
+    types: [catalog-sync]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve site URL and base path
+        env:
+          VAR_SITE_URL: ${{ vars.SITE_URL }}
+          VAR_BASE_PATH: ${{ vars.BASE_PATH }}
+        run: |
+          if [ -n "$VAR_SITE_URL" ]; then
+            echo "SITE_URL=$VAR_SITE_URL" >> "$GITHUB_ENV"
+            echo "BASE_PATH=${VAR_BASE_PATH:-/}" >> "$GITHUB_ENV"
+          elif [ -f public/CNAME ]; then
+            DOMAIN="$(tr -d '[:space:]' < public/CNAME)"
+            echo "SITE_URL=https://$DOMAIN" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://${GITHUB_REPOSITORY_OWNER}.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Sync catalog from Google Sheets
+        env:
+          SHEET_ID: ${{ vars.SHEET_ID }}
+        run: node scripts/sync-sheets.mjs
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build
+        run: npm run build:offline
+
+      - name: Upload artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      # Артефакт для переноса на любой другой хостинг: скачать dist и загрузить куда угодно.
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

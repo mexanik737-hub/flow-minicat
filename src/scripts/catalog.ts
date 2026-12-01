@@ -1,0 +1,397 @@
+import catalogData from "../data/catalog.json";
+import { assetUrl, formatPrice, plural, variantLabel } from "../lib/catalog";
+import type { Catalog, Product, Variant } from "../lib/catalog";
+import { contact } from "../config/site";
+
+const catalog = catalogData as Catalog;
+const productsById = new Map(catalog.products.map((product) => [product.id, product]));
+
+type SortKey = "popular" | "price-asc" | "price-desc" | "title";
+
+interface Filters {
+  query: string;
+  category: string;
+  sort: SortKey;
+  popularOnly: boolean;
+  showUnavailable: boolean;
+}
+
+const state: Filters = {
+  query: "",
+  category: "all",
+  sort: "popular",
+  popularOnly: false,
+  showUnavailable: false,
+};
+
+const qs = <T extends Element>(selector: string, root: ParentNode = document): T | null =>
+  root.querySelector<T>(selector);
+const qsa = <T extends Element>(selector: string, root: ParentNode = document): T[] =>
+  [...root.querySelectorAll<T>(selector)];
+
+export function initCatalog(): void {
+  const grid = qs<HTMLElement>("[data-grid]");
+  if (!grid) return;
+
+  const cards = qsa<HTMLElement>("[data-product]", grid);
+  const empty = qs<HTMLElement>("[data-empty]", grid);
+  const resultCount = qs<HTMLOutputElement>("[data-result-count]");
+  const searchInput = qs<HTMLInputElement>("[data-search-input]");
+  const clearButton = qs<HTMLButtonElement>("[data-search-clear]");
+  const sortSelect = qs<HTMLSelectElement>("[data-sort]");
+  const popularToggle = qs<HTMLInputElement>("[data-popular-toggle]");
+  const unavailableToggle = qs<HTMLInputElement>("[data-unavailable-toggle]");
+  const chips = qsa<HTMLButtonElement>(".chips [data-category]");
+  const resetButton = qs<HTMLButtonElement>("[data-reset]");
+
+  readUrl();
+
+  const apply = (): void => {
+    const query = state.query.trim().toLowerCase();
+    const visible: HTMLElement[] = [];
+
+    for (const card of cards) {
+      const matches =
+        (state.showUnavailable || card.dataset.available === "1") &&
+        (state.category === "all" || card.dataset.category === state.category) &&
+        (!state.popularOnly || card.dataset.popular === "1") &&
+        (!query || (card.dataset.search ?? "").includes(query));
+
+      card.hidden = !matches;
+      if (matches) visible.push(card);
+    }
+
+    const sorted = sortCards(visible, state.sort);
+    const fragment = document.createDocumentFragment();
+    for (const card of sorted) fragment.append(card);
+    if (empty) fragment.append(empty);
+    grid.append(fragment);
+
+    const total = cards.length;
+    if (resultCount) {
+      resultCount.textContent = `${sorted.length} из ${total} ${plural(total, "позиция", "позиции", "позиций")}`;
+    }
+    if (empty) empty.hidden = sorted.length > 0;
+
+    for (const chip of chips) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.category === state.category));
+    }
+    if (searchInput) searchInput.value = state.query;
+    if (clearButton) clearButton.classList.toggle("is-visible", state.query.length > 0);
+    if (sortSelect) sortSelect.value = state.sort;
+    if (popularToggle) popularToggle.checked = state.popularOnly;
+    if (unavailableToggle) unavailableToggle.checked = state.showUnavailable;
+
+    writeUrl();
+  };
+
+  let debounce = 0;
+  searchInput?.addEventListener("input", () => {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(() => {
+      state.query = searchInput.value;
+      apply();
+    }, 140);
+  });
+
+  clearButton?.addEventListener("click", () => {
+    state.query = "";
+    apply();
+    searchInput?.focus();
+  });
+
+  sortSelect?.addEventListener("change", () => {
+    state.sort = sortSelect.value as SortKey;
+    apply();
+  });
+
+  popularToggle?.addEventListener("change", () => {
+    state.popularOnly = popularToggle.checked;
+    apply();
+  });
+
+  unavailableToggle?.addEventListener("change", () => {
+    state.showUnavailable = unavailableToggle.checked;
+    apply();
+  });
+
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      const value = chip.dataset.category ?? "all";
+      state.category = state.category === value ? "all" : value;
+      apply();
+    });
+  }
+
+  resetButton?.addEventListener("click", () => {
+    state.query = "";
+    state.category = "all";
+    state.popularOnly = false;
+    state.showUnavailable = false;
+    state.sort = "popular";
+    apply();
+  });
+
+  // Тёмная кнопка на карточке: открыть детали товара.
+  grid.addEventListener("click", (event) => {
+    const trigger = (event.target as HTMLElement).closest<HTMLElement>("[data-open]");
+    if (!trigger) return;
+    const id = trigger.dataset.open;
+    if (id) openProduct(id);
+  });
+
+  apply();
+  initDialog();
+}
+
+function sortCards(cards: HTMLElement[], key: SortKey): HTMLElement[] {
+  const price = (card: HTMLElement): number => Number(card.dataset.price ?? 0);
+  const title = (card: HTMLElement): string => card.dataset.title ?? "";
+
+  return [...cards].sort((a, b) => {
+    switch (key) {
+      case "price-asc":
+        return (price(a) || Number.MAX_SAFE_INTEGER) - (price(b) || Number.MAX_SAFE_INTEGER);
+      case "price-desc":
+        return price(b) - price(a);
+      case "title":
+        return title(a).localeCompare(title(b), "ru");
+      default: {
+        const popular = Number(b.dataset.popular ?? 0) - Number(a.dataset.popular ?? 0);
+        return popular || Number(a.dataset.id ?? 0) - Number(b.dataset.id ?? 0);
+      }
+    }
+  });
+}
+
+/* ------------------------------- диалог -------------------------------- */
+
+let dialog: HTMLDialogElement | null = null;
+let currentProduct: Product | null = null;
+let selection: { number: string; height: string } = { number: "", height: "" };
+
+function initDialog(): void {
+  dialog = qs<HTMLDialogElement>("#product-dialog");
+  if (!dialog) return;
+
+  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.addEventListener("click", () => dialog?.close());
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog?.close();
+  });
+
+  dialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("dialog-open");
+    currentProduct = null;
+  });
+
+  dialog.addEventListener("cancel", () => {
+    document.documentElement.classList.remove("dialog-open");
+  });
+}
+
+function openProduct(id: string): void {
+  const product = productsById.get(id);
+  if (!product || !dialog) return;
+
+  currentProduct = product;
+  const variants = product.variants.filter((variant) => variant.active);
+  const pool = variants.length > 0 ? variants : product.variants;
+  const first = pool[0];
+
+  selection = { number: first?.number ?? "", height: first?.height ?? "" };
+
+  renderDialog(pool);
+
+  dialog.showModal();
+  document.documentElement.classList.add("dialog-open");
+  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.focus();
+}
+
+function renderDialog(pool: Variant[]): void {
+  if (!dialog || !currentProduct) return;
+  const product = currentProduct;
+
+  const titleEl = qs<HTMLElement>("[data-pdp-title]", dialog);
+  const categoryEl = qs<HTMLElement>("[data-pdp-category]", dialog);
+  const descEl = qs<HTMLElement>("[data-pdp-desc]", dialog);
+  const optionsEl = qs<HTMLElement>("[data-pdp-options]", dialog);
+  const priceEl = qs<HTMLElement>("[data-pdp-price]", dialog);
+  const priceNote = qs<HTMLElement>("[data-pdp-price-note]", dialog);
+
+  if (titleEl) titleEl.textContent = product.title;
+  if (categoryEl) categoryEl.textContent = product.category;
+  if (descEl) {
+    descEl.textContent =
+      product.description ||
+      "Описание уточняйте по телефону — расскажем о сорте, стойкости и составе букета.";
+  }
+
+  const numbers = unique(pool.map((variant) => variant.number));
+  const heights = unique(
+    pool.filter((variant) => !selection.number || variant.number === selection.number).map((variant) => variant.height),
+  );
+
+  if (optionsEl && !product.available) {
+    optionsEl.innerHTML =
+      '<p class="pdp__hint">Позиция временно недоступна. Позвоните — подскажем, когда появится, или подберём замену.</p>';
+  } else if (optionsEl) {
+    optionsEl.replaceChildren(
+      ...buildGroups({ numbers, heights, pool }),
+    );
+  }
+
+  const variant = pickVariant(pool);
+  if (priceEl) {
+    priceEl.textContent = variant?.price ? formatPrice(variant.price) : "по запросу";
+  }
+  if (priceNote) {
+    priceNote.textContent = variant && product.available ? "за позицию" : "";
+  }
+
+  updateMedia(variant);
+  updateMessengerLink(variant);
+}
+
+function buildGroups(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement[] {
+  const { numbers, heights } = input;
+  const nodes: HTMLElement[] = [];
+
+  const createGroup = (label: string, values: string[], selected: string, onPick: (value: string) => void): HTMLElement => {
+    const group = document.createElement("div");
+    group.className = "pdp__group";
+
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+    group.append(heading);
+
+    const list = document.createElement("div");
+    list.className = "opt-list";
+
+    for (const value of values) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "opt";
+      button.textContent = value;
+      button.setAttribute("aria-pressed", String(value === selected));
+      button.addEventListener("click", () => {
+        onPick(value);
+        if (currentProduct) renderDialog(input.pool);
+      });
+      list.append(button);
+    }
+
+    group.append(list);
+    return group;
+  };
+
+  if (numbers.length > 1) {
+    nodes.push(
+      createGroup("Количество", numbers, selection.number, (value) => {
+        selection.number = value;
+        const allowed = unique(
+          input.pool.filter((variant) => variant.number === value).map((variant) => variant.height),
+        );
+        if (!allowed.includes(selection.height)) selection.height = allowed[0] ?? "";
+      }),
+    );
+  } else if (numbers.length === 1) {
+    nodes.push(staticLine("Количество", numbers[0]));
+  }
+
+  if (heights.length > 1) {
+    nodes.push(
+      createGroup("Высота стебля", heights, selection.height, (value) => {
+        selection.height = value;
+      }),
+    );
+  } else if (heights.length === 1) {
+    nodes.push(staticLine("Высота стебля", heights[0]));
+  }
+
+  return nodes;
+}
+
+function staticLine(label: string, value: string): HTMLElement {
+  const group = document.createElement("div");
+  group.className = "pdp__group";
+  const heading = document.createElement("h3");
+  heading.textContent = label;
+  const text = document.createElement("p");
+  text.className = "pdp__hint";
+  text.textContent = value;
+  group.append(heading, text);
+  return group;
+}
+
+function pickVariant(pool: Variant[]): Variant | null {
+  return (
+    pool.find((variant) => variant.number === selection.number && variant.height === selection.height) ??
+    pool.find((variant) => variant.number === selection.number) ??
+    pool[0] ??
+    null
+  );
+}
+
+function updateMedia(variant: Variant | null): void {
+  if (!dialog || !currentProduct) return;
+  const media = qs<HTMLElement>("[data-pdp-media]", dialog);
+  const card = qs<HTMLElement>(`[data-product][data-id="${currentProduct.id}"]`);
+  if (!media) return;
+
+  const source = variant?.photo ?? currentProduct.photo;
+  media.replaceChildren();
+
+  if (source) {
+    const img = document.createElement("img");
+    img.src = assetUrl(source) ?? "";
+    img.alt = currentProduct.title;
+    img.decoding = "async";
+    media.append(img);
+  } else {
+    const placeholder = qs<HTMLElement>(".placeholder", card ?? document);
+    if (placeholder) {
+      media.append(placeholder.cloneNode(true));
+    } else {
+      const fallback = document.createElement("div");
+      fallback.className = "placeholder";
+      media.append(fallback);
+    }
+  }
+}
+
+function updateMessengerLink(variant: Variant | null): void {
+  if (!dialog || !currentProduct) return;
+  const link = qs<HTMLAnchorElement>("[data-pdp-wa]", dialog);
+  if (!link) return;
+  const label = variant ? variantLabel(variant) : "";
+  const text = `Здравствуйте! Интересует «${currentProduct.title}»${label ? ` — ${label}` : ""}.`;
+  link.href = `${contact.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))];
+}
+
+/* -------------------------------- URL ---------------------------------- */
+
+function readUrl(): void {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get("q") ?? "";
+  const category = params.get("cat") ?? "all";
+  state.query = query;
+  state.category = category;
+  if (params.get("popular") === "1") state.popularOnly = true;
+  if (params.get("all") === "1") state.showUnavailable = true;
+}
+
+function writeUrl(): void {
+  const params = new URLSearchParams();
+  if (state.query) params.set("q", state.query);
+  if (state.category !== "all") params.set("cat", state.category);
+  if (state.popularOnly) params.set("popular", "1");
+  if (state.showUnavailable) params.set("all", "1");
+  const search = params.toString();
+  const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
+  window.history.replaceState(null, "", url);
+}

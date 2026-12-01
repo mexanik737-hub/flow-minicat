@@ -1,0 +1,70 @@
+---
+import Icon from "./Icon.astro";
+import { contact, hero } from "../config/site";
+import catalogData from "../data/catalog.json";
+import type { Catalog } from "../lib/catalog";
+
+const catalog = catalogData as Catalog;
+const [firstLine, ...restLines] = hero.title;
+const letters = [...firstLine];
+
+const stats = [
+  { value: String(catalog.stats.available), label: "позиций в наличии" },
+  { value: String(catalog.categories.length), label: "категорий" },
+  { value: "1 час", label: "доставка по городу" },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero__wave" data-wave aria-hidden="true"></canvas>
+
+  <div class="container hero__inner">
+    <p class="eyebrow" data-reveal>{hero.eyebrow}</p>
+
+    <h1 class="hero__title" id="hero-title">
+      <span class="spread" data-spread>
+        {
+          letters.map((letter, index) => (
+            <span
+              style={`--spread:${/[,.!?;:]/.test(letter) ? 0 : (0.012 + index * 0.016).toFixed(3)}em;transition-delay:${index * 45}ms`}
+            >
+              {letter === " " ? "\u00a0" : letter}
+            </span>
+          ))
+        }
+      </span>
+      {
+        restLines.map((line, index) => (
+          <span class="hero__line">
+            {index === restLines.length - 1 ? <em>{line}</em> : line}
+          </span>
+        ))
+      }
+    </h1>
+
+    <p class="hero__lede" data-reveal>{hero.lede}</p>
+
+    <div class="hero__actions" data-reveal>
+      <a class="btn" href="#catalog">
+        {hero.primaryCta}
+        <Icon name="arrow" size={16} />
+      </a>
+      <a class="btn btn--ghost" href={contact.phoneHref}>
+        <Icon name="phone" size={16} />
+        {hero.secondaryCta}
+      </a>
+      <span class="hero__note">{hero.note}</span>
+    </div>
+
+    <div class="hero__meta" data-reveal>
+      {
+        stats.map((item) => (
+          <div class="hero__stat">
+            <b>{item.value}</b>
+            <span>{item.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

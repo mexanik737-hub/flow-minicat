@@ -1,0 +1,37 @@
+---
+import { brand, contact } from "../config/site";
+import Icon from "./Icon.astro";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <span class="footer__brand">{brand.wordmark}</span>
+      <p class="footer__note">
+        Каталог собирается из таблицы магазина: цены и наличие обновляются автоматически.
+        Информация на сайте не является публичной офертой.
+      </p>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} {brand.name}</span>
+      <span>
+        <a href={contact.phoneHref}>{contact.phone}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={contact.telegram} rel="noopener noreferrer" target="_blank">Telegram</a>
+        <span aria-hidden="true"> · </span>
+        <a href={contact.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-call" aria-label="Быстрая связь">
+  <a class="btn" href={contact.phoneHref}>
+    <Icon name="phone" size={16} />
+    Позвонить
+  </a>
+  <a class="btn btn--ghost" href="#catalog">Каталог</a>
+</div>

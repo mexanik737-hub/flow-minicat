@@ -1,0 +1,48 @@
+---
+import Icon from "./Icon.astro";
+import { contact } from "../config/site";
+---
+
+<dialog class="pdp" id="product-dialog" aria-labelledby="pdp-title">
+  <div class="pdp__grid">
+    <div class="pdp__media" data-pdp-media></div>
+
+    <div class="pdp__body">
+      <button class="pdp__close" type="button" data-pdp-close aria-label="Закрыть карточку">
+        <Icon name="close" size={18} />
+      </button>
+
+      <span class="card__cat" data-pdp-category></span>
+      <h2 class="pdp__title" id="pdp-title" data-pdp-title></h2>
+      <p class="pdp__desc" data-pdp-desc></p>
+
+      <div data-pdp-options></div>
+
+      <div class="pdp__price">
+        <b data-pdp-price></b>
+        <span data-pdp-price-note></span>
+      </div>
+
+      <div class="pdp__actions">
+        <a class="btn" href={contact.phoneHref} data-pdp-call>
+          <Icon name="phone" size={16} />
+          Позвонить
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={contact.whatsapp}
+          data-pdp-wa
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Написать в WhatsApp
+        </a>
+      </div>
+
+      <p class="pdp__hint">
+        Наличие подтверждает менеджер: цены и остатки обновляются из таблицы магазина
+        автоматически, но могут измениться в течение дня.
+      </p>
+    </div>
+  </div>
+</dialog>

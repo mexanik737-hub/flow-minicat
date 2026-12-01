@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Цветочная лавка">
+  <rect width="64" height="64" rx="14" fill="#1c1c1b"/>
+  <g fill="none" stroke="#f2f1ec" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="32" cy="17" rx="4.2" ry="6.8"/>
+    <ellipse cx="22.5" cy="23" rx="4.2" ry="6.8" transform="rotate(-60 22.5 23)"/>
+    <ellipse cx="41.5" cy="23" rx="4.2" ry="6.8" transform="rotate(60 41.5 23)"/>
+    <circle cx="32" cy="28" r="4"/>
+    <path d="M32 32c0 12 0 19 0 24"/>
+    <path d="M32 45c-5.5-2-9.5-6-10.5-11.5 4.8 1 8.6 4.8 10.5 11.5Z"/>
+    <path d="M32 53c5.5-2 9.5-6 10.5-11.5-4.8 1-8.6 4.8-10.5 11.5Z"/>
+  </g>
+</svg>

@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T20:50:59.844Z",
+  "source": {
+    "sheetId": "1iE1Jximu5xEHjvTHOm5ydXW36CM3JPptTBXiaBnRLTo",
+    "sheets": {
+      "products": "Товары",
+      "variants": "Вариации"
+    },
+    "url": "https://docs.google.com/spreadsheets/d/1iE1Jximu5xEHjvTHOm5ydXW36CM3JPptTBXiaBnRLTo/edit"
+  },
+  "currency": "RUB",
+  "categories": [
+    {
+      "slug": "roza-ekvador",
+      "title": "Роза Эквадор",
+      "count": 1,
+      "availableCount": 1
+    },
+    {
+      "slug": "cvety",
+      "title": "Цветы",
+      "count": 13,
+      "availableCount": 7
+    },
+    {
+      "slug": "ekzotika",
+      "title": "Экзотика",
+      "count": 3,
+      "availableCount": 2
+    },
+    {
+      "slug": "staffazh",
+      "title": "Стаффаж",
+      "count": 7,
+      "availableCount": 6
+    },
+    {
+      "slug": "avtorskie-bukety",
+      "title": "Авторские букеты",
+      "count": 2,
+      "availableCount": 2
+    }
+  ],
+  "products": [
+    {
+      "id": "1",
+      "title": "Роза Эквадор",
+      "category": "Роза Эквадор",
+      "categorySlug": "roza-ekvador",
+      "description": "Импортная премиальная роза. Крупный сортовой бутон. Большой выбор сортов",
+      "photo": null,
+      "popular": true,
+      "variants": [
+        {
+          "id": "1-0",
+          "title": "Роза Эквадор",
+          "price": 1200,
+          "number": "5 шт.",
+          "height": "40 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-1",
+          "title": "Роза Эквадор",
+          "price": 1300,
+          "number": "5 шт.",
+          "height": "50 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-2",
+          "title": "Роза Эквадор",
+          "price": 1400,
+          "number": "5 шт.",
+          "height": "60 см",
+          "color": "",
+          "photo": null,
+          "active": false
+        },
+        {
+          "id": "1-3",
+          "title": "Роза Эквадор",
+          "price": 1500,
+          "number": "5 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": false
+        },
+        {
+          "id": "1-4",
+          "title": "Роза Эквадор",
+          "price": 1600,
+          "number": "5 шт.",
+          "height": "80 см",
+          "color": "",
+          "photo": null,
+          "active": false
+        },
+        {
+          "id": "1-5",
+          "title": "Роза Эквадор",
+          "price": 3400,
+          "number": "15 шт.",
+          "height": "40 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-6",
+          "title": "Роза Эквадор",
+          "price": 3700,
+          "number": "15 шт.",
+          "height": "50 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-7",
+          "title": "Роза Эквадор",
+          "price": 4000,
+          "number": "15 шт.",
+          "height": "60 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-8",
+          "title": "Роза Эквадор",
+          "price": 4300,
+          "number": "15 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-9",
+          "title": "Роза Эквадор",
+          "price": 4600,
+          "number": "15 шт.",
+          "height": "80 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-10",
+          "title": "Роза Эквадор",
+          "price": 5600,
+          "number": "25 шт.",
+          "height": "40 см",
+          "color": "",
+          "photo": null,
+          "active": false
+        },
+        {
+          "id": "1-11",
+          "title": "Роза Эквадор",
+          "price": 6100,
+          "number": "25 шт.",
+          "height": "50 см",
+          "color": "",
+          "photo": null,
+          "active": false
+        },
+        {
+          "id": "1-12",
+          "title": "Роза Эквадор",
+          "price": 6600,
+          "number": "25 шт.",
+          "height": "60 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-13",
+          "title": "Роза Эквадор",
+          "price": 7100,
+          "number": "25 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-14",
+          "title": "Роза Эквадор",
+          "price": 7600,
+          "number": "25 шт.",
+          "height": "80 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "1-15",
+          "title": "Роза Эквадор",
+          "price": 12000,
+          "number": "50 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 1200,
+      "priceTo": 12000,
+      "variantCount": 16,
+      "activeVariantCount": 11
+    },
+    {
+      "id": "2",
+      "title": "Роза кустовая",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Пионовидные сортовые соцветия",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "2-0",
+          "title": "Роза кустовая",
+          "price": 2000,
+          "number": "5 шт.",
+          "height": "60 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 2000,
+      "priceTo": 2000,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "3",
+      "title": "Тюльпан триумф",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Сорт Триумф, плотный бокал",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "3-0",
+          "title": "Тюльпан триумф",
+          "price": 2400,
+          "number": "20 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "4",
+      "title": "Хризантема кустовая",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Пышные стойкие ветки",
+      "photo": null,
+      "popular": true,
+      "variants": [
+        {
+          "id": "4-0",
+          "title": "Хризантема кустовая",
+          "price": 1400,
+          "number": "5 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 1400,
+      "priceTo": 1400,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "5",
+      "title": "Эустома (Лизиантус)",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Нежные бутоны японской розы",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "5-0",
+          "title": "Эустома (Лизиантус)",
+          "price": 2000,
+          "number": "5 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "6",
+      "title": "Лилия восточная",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Крупные ароматные соцветия",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "6-0",
+          "title": "Лилия восточная",
+          "price": 3100,
+          "number": "5 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 3100,
+      "priceTo": 3100,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "7",
+      "title": "Маттиола сортовая",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Пышные ароматные соцветия",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "7-0",
+          "title": "Маттиола сортовая",
+          "price": 1500,
+          "number": "5 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "8",
+      "title": "Альстромерия сортовая",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Многоцветковая перуанская лилия",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "8-0",
+          "title": "Альстромерия сортовая",
+          "price": 1800,
+          "number": "10 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        },
+        {
+          "id": "8-1",
+          "title": "Альстромерия сортовая",
+          "price": 3600,
+          "number": "20 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 1800,
+      "priceTo": 3600,
+      "variantCount": 2,
+      "activeVariantCount": 2
+    },
+    {
+      "id": "9",
+      "title": "Гвоздика одноголовая (Диантус)",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Стойкая сортовая срезка",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "9-0",
+          "title": "Гвоздика одноголовая (Диантус)",
+          "price": 2000,
+          "number": "25 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 2000,
+      "priceTo": 2000,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "10",
+      "title": "Орхидея (Цимбидиум)",
+      "category": "Экзотика",
+      "categorySlug": "ekzotika",
+      "description": "Крупная стойкая ветка (16+ цветков)",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "10-0",
+          "title": "Орхидея (Цимбидиум)",
+          "price": 1500,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "11",
+      "title": "Гортензия (Гидрангия)",
+      "category": "Экзотика",
+      "categorySlug": "ekzotika",
+      "description": "Крупная премиальная шапка",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "11-0",
+          "title": "Гортензия (Гидрангия)",
+          "price": 800,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 800,
+      "priceTo": 800,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "12",
+      "title": "Гиппеаструм",
+      "category": "Экзотика",
+      "categorySlug": "ekzotika",
+      "description": "Крупный сортовой цветок на плотном стебле",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "12-0",
+          "title": "Гиппеаструм",
+          "price": 700,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 700,
+      "priceTo": 700,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "13",
+      "title": "Гладиолус",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Высокое соцветие с крупными бутонами",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "13-0",
+          "title": "Гладиолус",
+          "price": 300,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 300,
+      "priceTo": 300,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "14",
+      "title": "Подсолнух (Хелиантус)",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Декоративный солнечный цветок",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "14-0",
+          "title": "Подсолнух (Хелиантус)",
+          "price": 300,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "15",
+      "title": "Георгин",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Пышный сортовой бутон",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "15-0",
+          "title": "Георгин",
+          "price": 400,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "16",
+      "title": "Гербера сортовая",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Яркая сортовая гербера",
+      "photo": null,
+      "popular": true,
+      "variants": [
+        {
+          "id": "16-0",
+          "title": "Гербера сортовая",
+          "price": 200,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 200,
+      "priceTo": 200,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "17",
+      "title": "Антирринум (Львиный зев)",
+      "category": "Цветы",
+      "categorySlug": "cvety",
+      "description": "Изящное высокое соцветие львиного зева",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "17-0",
+          "title": "Антирринум (Львиный зев)",
+          "price": 300,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "18",
+      "title": "Эвкалипт",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Свежая ветка эвкалипта",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "18-0",
+          "title": "Эвкалипт",
+          "price": 200,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 200,
+      "priceTo": 200,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "19",
+      "title": "Эрингиум",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Декоративный синий чертополох",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "19-0",
+          "title": "Эрингиум",
+          "price": 300,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 300,
+      "priceTo": 300,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "20",
+      "title": "Гиперикум",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Ветка с декоративными ягодами",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "20-0",
+          "title": "Гиперикум",
+          "price": 300,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 300,
+      "priceTo": 300,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "21",
+      "title": "Рускус",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Стойкая декоративная зелень",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "21-0",
+          "title": "Рускус",
+          "price": 100,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 100,
+      "priceTo": 100,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "22",
+      "title": "Аспидистра",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Широкий лист для оформления",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "22-0",
+          "title": "Аспидистра",
+          "price": 100,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 100,
+      "priceTo": 100,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "23",
+      "title": "Гипсофила",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "Пышная белая ветка гипсофилы",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "23-0",
+          "title": "Гипсофила",
+          "price": 200,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": false
+        }
+      ],
+      "available": false,
+      "priceFrom": null,
+      "priceTo": null,
+      "variantCount": 1,
+      "activeVariantCount": 0
+    },
+    {
+      "id": "24",
+      "title": "Седум",
+      "category": "Стаффаж",
+      "categorySlug": "staffazh",
+      "description": "",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "24-0",
+          "title": "Седум",
+          "price": 100,
+          "number": "1 шт.",
+          "height": "",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 100,
+      "priceTo": 100,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "25",
+      "title": "Букет \"Винный вечер\"",
+      "category": "Авторские букеты",
+      "categorySlug": "avtorskie-bukety",
+      "description": "Эквадорская роза сорта \"Explorer\" или \"Freedom\"",
+      "photo": null,
+      "popular": false,
+      "variants": [
+        {
+          "id": "25-0",
+          "title": "Букет \"Винный вечер\"",
+          "price": 7500,
+          "number": "1 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 7500,
+      "priceTo": 7500,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    },
+    {
+      "id": "26",
+      "title": "Букет \"Свет свечи\"",
+      "category": "Авторские букеты",
+      "categorySlug": "avtorskie-bukety",
+      "description": "Стойкая эквадорская роза с крупным бутоном",
+      "photo": null,
+      "popular": true,
+      "variants": [
+        {
+          "id": "26-0",
+          "title": "Букет \"Свет свечи\"",
+          "price": 7000,
+          "number": "1 шт.",
+          "height": "70 см",
+          "color": "",
+          "photo": null,
+          "active": true
+        }
+      ],
+      "available": true,
+      "priceFrom": 7000,
+      "priceTo": 7000,
+      "variantCount": 1,
+      "activeVariantCount": 1
+    }
+  ],
+  "stats": {
+    "products": 26,
+    "available": 18,
+    "variants": 42,
+    "withPhoto": 0,
+    "variantsWithPhoto": 0,
+    "priceMin": 100,
+    "priceMax": 7500
+  }
+}

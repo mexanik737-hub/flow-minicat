@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import CatalogSection from "../components/Catalog.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import Faq from "../components/Faq.astro";
+import Contacts from "../components/Contacts.astro";
+import catalogData from "../data/catalog.json";
+import { brand, contact } from "../config/site";
+import type { Catalog } from "../lib/catalog";
+
+const catalog = catalogData as Catalog;
+const base = import.meta.env.BASE_URL;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const siteUrl = new URL(base, site).href;
+
+const title = `${brand.name} — каталог цветов: срезка, экзотика, авторские букеты`;
+const description = `${brand.description} ${catalog.stats.products} позиций, ${catalog.categories.length} категории. Телефон: ${contact.phone}.`;
+
+const storeJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Store",
+  name: brand.name,
+  description: brand.description,
+  url: siteUrl,
+  telephone: contact.phone,
+  email: contact.email,
+  priceRange: "₽₽",
+  currenciesAccepted: "RUB",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: contact.address,
+    addressLocality: "Москва",
+    addressCountry: "RU",
+  },
+  openingHours: "Mo-Su 09:00-21:00",
+  department: {
+    "@type": "ItemList",
+    numberOfItems: catalog.products.length,
+    itemListElement: catalog.products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Product",
+        name: product.title,
+        category: product.category,
+        description: product.description || undefined,
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "RUB",
+          price: product.priceFrom ?? undefined,
+          availability: product.available
+            ? "https://schema.org/InStock"
+            : "https://schema.org/PreOrder",
+        },
+      },
+    })),
+  },
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <Hero />
+  <CatalogSection />
+  <HowItWorks />
+  <Faq />
+  <Contacts />
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(storeJsonLd)} />
+</BaseLayout>

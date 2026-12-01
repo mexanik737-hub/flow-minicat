@@ -1,0 +1,58 @@
+---
+import { faqTopics } from "../config/site";
+---
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="faq">
+      <div class="section-head">
+        <p class="eyebrow">Вопросы</p>
+        <h2 id="faq-title">Коротко о важном</h2>
+        <p>
+          Доставка, оплата, свежесть и работа каталога. Если ответа нет — позвоните,
+          мы на связи весь день.
+        </p>
+      </div>
+
+      <div>
+        <div class="tabs" role="tablist" aria-label="Темы вопросов">
+          {
+            faqTopics.map((topic, index) => (
+              <button
+                class="tab"
+                type="button"
+                role="tab"
+                id={`tab-${topic.id}`}
+                aria-controls={`panel-${topic.id}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                tabindex={index === 0 ? "0" : "-1"}
+              >
+                {topic.label}
+              </button>
+            ))
+          }
+        </div>
+
+        {
+          faqTopics.map((topic, index) => (
+            <div
+              class="panel faq__list"
+              role="tabpanel"
+              id={`panel-${topic.id}`}
+              aria-labelledby={`tab-${topic.id}`}
+              tabindex="0"
+              hidden={index !== 0}
+            >
+              {topic.items.map((item) => (
+                <details class="faq__item">
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

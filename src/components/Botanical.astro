@@ -1,0 +1,49 @@
+---
+/**
+ * Абстрактный ботанический орнамент для карточек без фотографии.
+ * Рисунок детерминирован от id товара: у каждой позиции свой силуэт,
+ * но это осознанно «графика», а не выдуманная фотография цветка.
+ */
+interface Props {
+  seed: string;
+  class?: string;
+}
+const { seed, class: className } = Astro.props;
+
+let hash = 0;
+for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) % 9973;
+
+const petals = 5 + (hash % 4);
+const rotation = (hash % 24) - 12;
+const stemShift = ((hash >> 3) % 9) - 4;
+const step = 360 / petals;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 200 200"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="0.9"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g transform={`rotate(${rotation} 100 96)`}>
+    {
+      Array.from({ length: petals }).map((_, index) => (
+        <ellipse
+          cx="100"
+          cy="58"
+          rx="15"
+          ry="30"
+          transform={`rotate(${step * index} 100 96)`}
+        />
+      ))
+    }
+  </g>
+  <circle cx="100" cy="96" r="6" />
+  <path d={`M100 103c${stemShift} 28 ${stemShift} 52 0 74`} />
+  <path d="M100 140c-13-4-22-13-25-26 12 2 21 10 25 26Z" />
+  <path d="M100 160c13-4 22-13 25-26-12 2-21 10-25 26Z" />
+</svg>
