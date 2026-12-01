@@ -1354,10 +1354,10 @@ p {
   background: rgb(16 16 16 / 0.46);
   backdrop-filter: blur(5px) saturate(120%);
   transition:
-    background 0.6s var(--ease),
-    backdrop-filter 0.6s var(--ease),
-    overlay 0.6s allow-discrete,
-    display 0.6s allow-discrete;
+    background 0.28s var(--ease),
+    backdrop-filter 0.28s var(--ease),
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
 }
 
 @starting-style {
@@ -1365,6 +1365,11 @@ p {
     background: rgb(16 16 16 / 0);
     backdrop-filter: blur(0) saturate(100%);
   }
+}
+
+.pdp:not([open])::backdrop {
+  background: rgb(16 16 16 / 0);
+  backdrop-filter: blur(0) saturate(100%);
 }
 
 :root[data-theme="dark"] .pdp::backdrop {
@@ -1627,9 +1632,9 @@ p {
 
 .step__arrow {
   position: absolute;
-  top: -0.55rem;
-  left: calc(100% + 0.15rem);
-  width: calc(var(--steps-gap) - 0.3rem);
+  top: -1.55rem;
+  left: 30%;
+  width: calc(70% + var(--steps-gap) - 1.4rem);
   color: var(--ink-soft);
   opacity: 0.5;
   pointer-events: none;
