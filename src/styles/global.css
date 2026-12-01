@@ -904,16 +904,16 @@ p {
   min-width: 0;
 }
 
+/* на узких экранах категории прокручиваются вбок, но остаются в границах контейнера */
 @media (max-width: 720px) {
   .chips {
     flex-wrap: nowrap;
     overflow-x: auto;
-    scrollbar-width: none;
-    scroll-snap-type: x proximity;
     width: 100%;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    margin-inline: 0;
+    padding-inline: 0;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
 
   .chips::-webkit-scrollbar {
@@ -922,7 +922,6 @@ p {
 
   .chip {
     flex: none;
-    scroll-snap-align: start;
   }
 }
 
