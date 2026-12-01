@@ -176,6 +176,28 @@ function collapse(button: HTMLButtonElement, panel: HTMLElement, reduced: boolea
   };
 }
 
+/** Карта в контактах: сторонний iframe подключается только по клику. */
+export function initMap(): void {
+  const map = document.querySelector<HTMLElement>("[data-map]");
+  const trigger = map?.querySelector<HTMLButtonElement>("[data-map-open]");
+  if (!map || !trigger) return;
+
+  trigger.addEventListener("click", () => {
+    const query = map.dataset.mapQuery ?? "";
+    if (!query) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(query)}&z=16`;
+    iframe.loading = "lazy";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.title = `Карта: ${query}`;
+
+    map.classList.add("is-open");
+    trigger.replaceWith(iframe);
+  });
+}
+
 /** Табы в блоке вопросов: клики, стрелки, Home/End. */
 export function initTabs(): void {
   const list = document.querySelector<HTMLElement>('[role="tablist"]');

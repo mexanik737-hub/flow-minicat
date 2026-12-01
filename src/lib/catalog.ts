@@ -18,6 +18,7 @@ export interface Product {
   categorySlug: string;
   description: string;
   photo: string | null;
+  photos: string[];
   popular: boolean;
   variants: Variant[];
   available: boolean;

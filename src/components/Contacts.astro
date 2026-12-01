@@ -15,7 +15,6 @@ const updated = new Date(catalog.generatedAt).toLocaleDateString("ru-RU", {
   <div class="container">
     <div class="contacts__grid">
       <div data-reveal style="--reveal-delay:0.05s">
-        <p class="eyebrow">Контакты</p>
         <h2 id="contacts-title" class="contacts__title">
           Соберём букет,<br /><em>пока вы едете</em>
         </h2>
@@ -75,6 +74,32 @@ const updated = new Date(catalog.generatedAt).toLocaleDateString("ru-RU", {
           </dd>
         </div>
       </dl>
+    </div>
+
+    <div
+      class="map"
+      data-map
+      data-map-query={contact.address}
+      data-reveal
+      style="--reveal-delay:0.2s"
+    >
+      <button class="map__trigger" type="button" data-map-open>
+        <span class="map__pin" aria-hidden="true">
+          <Icon name="pin" size={22} />
+        </span>
+        <span class="map__text">
+          <span class="map__title">Показать на карте</span>
+          <span class="map__hint">{contact.addressShort}</span>
+        </span>
+      </button>
+      <a
+        class="map__fallback"
+        href={contact.mapUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Открыть в Яндекс.Картах
+      </a>
     </div>
   </div>
 </section>

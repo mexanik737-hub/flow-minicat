@@ -169,6 +169,8 @@ let dialog: HTMLDialogElement | null = null;
 let currentProduct: Product | null = null;
 let selection: { number: string; height: string } = { number: "", height: "" };
 let scrollBeforeOpen = { x: 0, y: 0 };
+let gallery: string[] = [];
+let galleryIndex = 0;
 
 function initDialog(): void {
   dialog = qs<HTMLDialogElement>("#product-dialog");
@@ -204,6 +206,7 @@ function openProduct(id: string): void {
   const first = pool[0];
 
   selection = { number: first?.number ?? "", height: first?.height ?? "" };
+  galleryIndex = 0;
 
   renderDialog(pool);
 
@@ -264,7 +267,18 @@ function renderDialog(pool: Variant[]): void {
     priceNote.textContent = variant && product.available ? "за позицию" : "";
   }
 
-  updateMedia(variant);
+  gallery = galleryFor(product, variant);
+  if (galleryIndex >= gallery.length) galleryIndex = 0;
+  updateMedia(product, gallery);
+}
+
+function galleryFor(product: Product, variant: Variant | null): string[] {
+  const photos: string[] = [];
+  const sources = product.photos.length ? [variant?.photo ?? null, ...product.photos] : [variant?.photo ?? null, product.photo];
+  for (const source of sources) {
+    if (source && !photos.includes(source)) photos.push(source);
+  }
+  return photos;
 }
 
 function buildOptions(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement {
@@ -368,19 +382,19 @@ function pickVariant(pool: Variant[]): Variant | null {
   );
 }
 
-function updateMedia(variant: Variant | null): void {
-  if (!dialog || !currentProduct) return;
+function updateMedia(product: Product, photos: string[]): void {
+  if (!dialog) return;
   const media = qs<HTMLElement>("[data-pdp-media]", dialog);
-  const card = qs<HTMLElement>(`[data-product][data-id="${currentProduct.id}"]`);
+  const card = qs<HTMLElement>(`[data-product][data-id="${product.id}"]`);
   if (!media) return;
 
-  const source = variant?.photo ?? currentProduct.photo;
+  const source = photos[galleryIndex] ?? null;
   media.replaceChildren();
 
   if (source) {
     const img = document.createElement("img");
     img.src = assetUrl(source) ?? "";
-    img.alt = currentProduct.title;
+    img.alt = product.title;
     img.decoding = "async";
     media.append(img);
   } else {
@@ -393,6 +407,37 @@ function updateMedia(variant: Variant | null): void {
       media.append(fallback);
     }
   }
+
+  if (photos.length > 1) media.append(buildThumbs(product, photos));
+}
+
+function buildThumbs(product: Product, photos: string[]): HTMLElement {
+  const list = document.createElement("div");
+  list.className = "pdp__thumbs";
+
+  for (const [index, photo] of photos.entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pdp__thumb";
+    button.setAttribute("aria-label", `Фото ${index + 1}`);
+    button.setAttribute("aria-pressed", String(index === galleryIndex));
+
+    const img = document.createElement("img");
+    img.src = assetUrl(photo) ?? "";
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    button.append(img);
+
+    button.addEventListener("click", () => {
+      galleryIndex = index;
+      updateMedia(product, photos);
+    });
+
+    list.append(button);
+  }
+
+  return list;
 }
 
 function unique(values: string[]): string[] {

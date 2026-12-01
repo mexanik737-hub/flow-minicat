@@ -3,6 +3,7 @@ import { initCatalog } from "./catalog";
 import {
   initAccordion,
   initHeader,
+  initMap,
   initMenu,
   initReveal,
   initSpread,
@@ -19,6 +20,7 @@ function boot(): void {
   initBackdrop();
   initTabs();
   initAccordion();
+  initMap();
   initCatalog();
 }
 

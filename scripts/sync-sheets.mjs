@@ -18,6 +18,7 @@ const SHEET_ID =
 const SHEETS = { products: "Товары", variants: "Вариации" };
 const OUT_FILE = path.join("src", "data", "catalog.json");
 const REPORT_FILE = path.join("src", "data", "catalog.report.json");
+const PHOTOS_FILE = path.join("src", "data", "photos.json");
 const OFFLINE = process.argv.includes("--offline");
 
 const log = (...args) => console.log("[sync]", ...args);
@@ -183,7 +184,7 @@ function toRecords(rows, requiredHeaders, label, optionalHeaders = []) {
 
 /* ---------------------------- transform ---------------------------- */
 
-function buildCatalog(productsRecords, variantsRecords) {
+function buildCatalog(productsRecords, variantsRecords, localPhotos = {}) {
   const variantRows = variantsRecords.map((record) => ({
     productId: clean(record.product_id).replace(/\.0+$/, ""),
     title: clean(record.title),
@@ -237,13 +238,23 @@ function buildCatalog(productsRecords, variantsRecords) {
       categories.set(categorySlug, { slug: categorySlug, title: category, key: category });
     }
 
+    const sheetPhoto = normalizePhoto(record.photo_url);
+    const entry = localPhotos[id];
+    const galleryPhotos = Array.isArray(entry) ? entry : entry?.gallery ?? [];
+    const cardPhoto = Array.isArray(entry) ? null : entry?.card ?? null;
+    const photos = [];
+    for (const item of [sheetPhoto, ...galleryPhotos].filter(Boolean)) {
+      if (!photos.includes(item)) photos.push(item);
+    }
+
     products.push({
       id,
       title: clean(record.title) || `Товар ${id}`,
       category,
       categorySlug,
       description: clean(record.description),
-      photo: normalizePhoto(record.photo_url),
+      photo: sheetPhoto ?? cardPhoto ?? photos[0] ?? null,
+      photos,
       popular: parseBool(record.is_popular),
       variants: productVariants.map((variant, index) => ({
         id: `${id}-${index}`,
@@ -335,6 +346,15 @@ async function readExisting() {
   }
 }
 
+/** Локальные фото: { "<product_id>": ["photos/..."] }, подготовлены заранее. */
+async function readLocalPhotos() {
+  try {
+    return JSON.parse(await readFile(PHOTOS_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
 async function main() {
   if (OFFLINE) {
     const existing = await readExisting();
@@ -374,7 +394,7 @@ async function main() {
 
   if (productsRecords.length === 0) throw new Error("лист «Товары» пуст");
 
-  const { catalog, report } = buildCatalog(productsRecords, variantsRecords);
+  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, await readLocalPhotos());
 
   await writeFile(OUT_FILE, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
   await writeFile(REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, "utf8");

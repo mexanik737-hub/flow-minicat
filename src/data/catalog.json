@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T22:07:22.070Z",
+  "generatedAt": "2026-12-01T22:38:02.375Z",
   "source": {
     "sheetId": "1iE1Jximu5xEHjvTHOm5ydXW36CM3JPptTBXiaBnRLTo",
     "sheets": {
@@ -49,7 +49,16 @@
       "category": "Роза Эквадор",
       "categorySlug": "roza-ekvador",
       "description": "Импортная премиальная роза. Крупный сортовой бутон. Большой выбор сортов",
-      "photo": null,
+      "photo": "photos/p1-roza-ekvador-1-640.webp",
+      "photos": [
+        "photos/p1-roza-ekvador-1.webp",
+        "photos/p1-roza-ekvador-2.webp",
+        "photos/p1-roza-ekvador-3.webp",
+        "photos/p1-roza-ekvador-4.webp",
+        "photos/p1-roza-ekvador-5.webp",
+        "photos/p1-roza-ekvador-6.webp",
+        "photos/p1-roza-ekvador-7.webp"
+      ],
       "popular": true,
       "variants": [
         {
@@ -225,7 +234,11 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Пионовидные сортовые соцветия",
-      "photo": null,
+      "photo": "photos/p2-roza-kustovaya-1-640.webp",
+      "photos": [
+        "photos/p2-roza-kustovaya-1.webp",
+        "photos/p2-roza-kustovaya-2.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -251,7 +264,10 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Сорт Триумф, плотный бокал",
-      "photo": null,
+      "photo": "photos/p3-tyulpan-triumf-1-640.webp",
+      "photos": [
+        "photos/p3-tyulpan-triumf-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -277,7 +293,13 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Пышные стойкие ветки",
-      "photo": null,
+      "photo": "photos/p4-hrizantema-kustovaya-1-640.webp",
+      "photos": [
+        "photos/p4-hrizantema-kustovaya-1.webp",
+        "photos/p4-hrizantema-kustovaya-2.webp",
+        "photos/p4-hrizantema-kustovaya-3.webp",
+        "photos/p4-hrizantema-kustovaya-4.webp"
+      ],
       "popular": true,
       "variants": [
         {
@@ -304,6 +326,7 @@
       "categorySlug": "cvety",
       "description": "Нежные бутоны японской розы",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -329,7 +352,10 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Крупные ароматные соцветия",
-      "photo": null,
+      "photo": "photos/p6-liliya-vostochnaya-1-640.webp",
+      "photos": [
+        "photos/p6-liliya-vostochnaya-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -356,6 +382,7 @@
       "categorySlug": "cvety",
       "description": "Пышные ароматные соцветия",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -381,7 +408,16 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Многоцветковая перуанская лилия",
-      "photo": null,
+      "photo": "photos/p8-alstromeriya-sortovaya-1-640.webp",
+      "photos": [
+        "photos/p8-alstromeriya-sortovaya-1.webp",
+        "photos/p8-alstromeriya-sortovaya-2.webp",
+        "photos/p8-alstromeriya-sortovaya-3.webp",
+        "photos/p8-alstromeriya-sortovaya-4.webp",
+        "photos/p8-alstromeriya-sortovaya-5.webp",
+        "photos/p8-alstromeriya-sortovaya-6.webp",
+        "photos/p8-alstromeriya-sortovaya-7.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -417,7 +453,10 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Стойкая сортовая срезка",
-      "photo": null,
+      "photo": "photos/p9-gvozdika-odnogolovaya-diantus-1-640.webp",
+      "photos": [
+        "photos/p9-gvozdika-odnogolovaya-diantus-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -444,6 +483,7 @@
       "categorySlug": "ekzotika",
       "description": "Крупная стойкая ветка (16+ цветков)",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -469,7 +509,11 @@
       "category": "Экзотика",
       "categorySlug": "ekzotika",
       "description": "Крупная премиальная шапка",
-      "photo": null,
+      "photo": "photos/p11-gortenziya-gidrangiya-1-640.webp",
+      "photos": [
+        "photos/p11-gortenziya-gidrangiya-1.webp",
+        "photos/p11-gortenziya-gidrangiya-2.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -495,7 +539,11 @@
       "category": "Экзотика",
       "categorySlug": "ekzotika",
       "description": "Крупный сортовой цветок на плотном стебле",
-      "photo": null,
+      "photo": "photos/p12-gippeastrum-1-640.webp",
+      "photos": [
+        "photos/p12-gippeastrum-1.webp",
+        "photos/p12-gippeastrum-2.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -521,7 +569,11 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Высокое соцветие с крупными бутонами",
-      "photo": null,
+      "photo": "photos/p13-gladiolus-1-640.webp",
+      "photos": [
+        "photos/p13-gladiolus-1.webp",
+        "photos/p13-gladiolus-2.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -548,6 +600,7 @@
       "categorySlug": "cvety",
       "description": "Декоративный солнечный цветок",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -574,6 +627,7 @@
       "categorySlug": "cvety",
       "description": "Пышный сортовой бутон",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -599,7 +653,13 @@
       "category": "Цветы",
       "categorySlug": "cvety",
       "description": "Яркая сортовая гербера",
-      "photo": null,
+      "photo": "photos/p16-gerbera-sortovaya-1-640.webp",
+      "photos": [
+        "photos/p16-gerbera-sortovaya-1.webp",
+        "photos/p16-gerbera-sortovaya-2.webp",
+        "photos/p16-gerbera-sortovaya-3.webp",
+        "photos/p16-gerbera-sortovaya-4.webp"
+      ],
       "popular": true,
       "variants": [
         {
@@ -626,6 +686,7 @@
       "categorySlug": "cvety",
       "description": "Изящное высокое соцветие львиного зева",
       "photo": null,
+      "photos": [],
       "popular": false,
       "variants": [
         {
@@ -651,7 +712,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Свежая ветка эвкалипта",
-      "photo": null,
+      "photo": "photos/p18-evkalipt-1-640.webp",
+      "photos": [
+        "photos/p18-evkalipt-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -677,7 +741,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Декоративный синий чертополох",
-      "photo": null,
+      "photo": "photos/p19-eringium-1-640.webp",
+      "photos": [
+        "photos/p19-eringium-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -703,7 +770,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Ветка с декоративными ягодами",
-      "photo": null,
+      "photo": "photos/p20-giperikum-1-640.webp",
+      "photos": [
+        "photos/p20-giperikum-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -729,7 +799,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Стойкая декоративная зелень",
-      "photo": null,
+      "photo": "photos/p21-ruskus-1-640.webp",
+      "photos": [
+        "photos/p21-ruskus-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -755,7 +828,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Широкий лист для оформления",
-      "photo": null,
+      "photo": "photos/p22-aspidistra-1-640.webp",
+      "photos": [
+        "photos/p22-aspidistra-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -781,7 +857,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "Пышная белая ветка гипсофилы",
-      "photo": null,
+      "photo": "photos/p23-gipsofila-1-640.webp",
+      "photos": [
+        "photos/p23-gipsofila-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -807,7 +886,10 @@
       "category": "Стаффаж",
       "categorySlug": "staffazh",
       "description": "",
-      "photo": null,
+      "photo": "photos/p24-sedum-1-640.webp",
+      "photos": [
+        "photos/p24-sedum-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -833,7 +915,10 @@
       "category": "Авторские букеты",
       "categorySlug": "avtorskie-bukety",
       "description": "Эквадорская роза сорта \"Explorer\" или \"Freedom\"",
-      "photo": null,
+      "photo": "photos/p25-buket-vinnyy-vecher-1-640.webp",
+      "photos": [
+        "photos/p25-buket-vinnyy-vecher-1.webp"
+      ],
       "popular": false,
       "variants": [
         {
@@ -860,6 +945,7 @@
       "categorySlug": "avtorskie-bukety",
       "description": "Стойкая эквадорская роза с крупным бутоном",
       "photo": null,
+      "photos": [],
       "popular": true,
       "variants": [
         {
@@ -884,7 +970,7 @@
     "products": 26,
     "available": 18,
     "variants": 42,
-    "withPhoto": 0,
+    "withPhoto": 19,
     "variantsWithPhoto": 0,
     "priceMin": 100,
     "priceMax": 7500
