@@ -1323,73 +1323,85 @@ p {
 .pdp {
   position: fixed;
   inset: 0;
-  margin: auto;
-  width: min(64rem, calc(100% - 2rem));
-  height: fit-content;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.pdp[open] {
+  display: grid;
+  place-items: center;
+}
+
+.pdp::backdrop {
+  background: transparent;
+}
+
+/* затемнение — обычный элемент, поэтому гаснет независимо от карточки */
+.pdp__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgb(16 16 16 / 0.46);
+  backdrop-filter: blur(5px) saturate(120%);
+  opacity: 1;
+  transition: opacity 0.2s var(--ease);
+}
+
+:root[data-theme="dark"] .pdp__scrim {
+  background: rgb(0 0 0 / 0.64);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pdp__scrim {
+    background: rgb(0 0 0 / 0.64);
+  }
+}
+
+.pdp__card {
+  position: relative;
+  z-index: 1;
+  width: min(64rem, 100%);
   max-height: min(90vh, 52rem);
-  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg-elev);
-  color: var(--ink);
   overflow: hidden;
   opacity: 1;
   transform: none;
   transition:
     opacity 0.6s var(--ease),
-    transform 0.6s var(--ease),
-    overlay 0.6s allow-discrete,
-    display 0.6s allow-discrete;
-}
-
-.pdp:not([open]) {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transition-duration: 0.34s;
-}
-
-/* закрытие быстрее открытия: затемнение уходит раньше карточки */
-.pdp:not([open])::backdrop {
-  transition-duration: 0.16s;
+    transform 0.6s var(--ease);
 }
 
 @starting-style {
-  .pdp[open] {
+  .pdp[open] .pdp__card {
     opacity: 0;
     transform: translateY(22px) scale(0.985);
   }
-}
 
-.pdp::backdrop {
-  background: rgb(16 16 16 / 0.46);
-  backdrop-filter: blur(5px) saturate(120%);
-  transition:
-    background 0.28s var(--ease),
-    backdrop-filter 0.28s var(--ease),
-    overlay 0.28s allow-discrete,
-    display 0.28s allow-discrete;
-}
-
-@starting-style {
-  .pdp[open]::backdrop {
-    background: rgb(16 16 16 / 0);
-    backdrop-filter: blur(0) saturate(100%);
+  .pdp[open] .pdp__scrim {
+    opacity: 0;
   }
 }
 
-.pdp:not([open])::backdrop {
-  background: rgb(16 16 16 / 0);
-  backdrop-filter: blur(0) saturate(100%);
+/* закрытие быстрее открытия: затемнение уходит раньше карточки */
+.pdp.is-closing .pdp__scrim {
+  opacity: 0;
+  transition-duration: 0.14s;
 }
 
-:root[data-theme="dark"] .pdp::backdrop {
-  background: rgb(0 0 0 / 0.64);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pdp::backdrop {
-    background: rgb(0 0 0 / 0.64);
-  }
+.pdp.is-closing .pdp__card {
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition-duration: 0.3s;
 }
 
 .pdp__grid {
@@ -1602,12 +1614,18 @@ p {
 
 @media (max-width: 760px) {
   .pdp {
+    padding: 0;
+  }
+
+  .pdp[open] {
+    place-items: end stretch;
+  }
+
+  .pdp__card {
     width: 100%;
-    max-width: 100%;
     max-height: 92vh;
-    inset: auto 0 0;
-    margin: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
   }
 
   .pdp__grid {

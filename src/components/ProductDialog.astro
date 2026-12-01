@@ -4,46 +4,50 @@ import { contact } from "../config/site";
 ---
 
 <dialog class="pdp" id="product-dialog" aria-labelledby="pdp-title">
-  <button class="pdp__close" type="button" data-pdp-close aria-label="Закрыть карточку">
-    <Icon name="close" size={18} />
-  </button>
+  <div class="pdp__scrim" data-pdp-scrim aria-hidden="true"></div>
 
-  <div class="pdp__grid">
-    <div class="pdp__media" data-pdp-media></div>
-    <div class="pdp__body">
-      <span class="card__cat" data-pdp-category></span>
-      <h2 class="pdp__title" id="pdp-title" data-pdp-title></h2>
-      <p class="pdp__desc" data-pdp-desc></p>
+  <div class="pdp__card">
+    <button class="pdp__close" type="button" data-pdp-close aria-label="Закрыть карточку">
+      <Icon name="close" size={18} />
+    </button>
 
-      <div data-pdp-options></div>
+    <div class="pdp__grid">
+      <div class="pdp__media" data-pdp-media></div>
+      <div class="pdp__body">
+        <span class="card__cat" data-pdp-category></span>
+        <h2 class="pdp__title" id="pdp-title" data-pdp-title></h2>
+        <p class="pdp__desc" data-pdp-desc></p>
 
-      <div class="pdp__price">
-        <b data-pdp-price></b>
-        <span data-pdp-price-note></span>
+        <div data-pdp-options></div>
+
+        <div class="pdp__price">
+          <b data-pdp-price></b>
+          <span data-pdp-price-note></span>
+        </div>
+
+        <div class="pdp__actions">
+          <a class="btn" href={contact.phoneHref} data-pdp-call>
+            <Icon name="phone" size={16} />
+            Позвонить
+          </a>
+          {
+            contact.telegram && (
+              <a
+                class="btn btn--ghost"
+                href={contact.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Написать в Telegram
+              </a>
+            )
+          }
+        </div>
+
+        <p class="pdp__hint">
+          Наличие подтверждает менеджер: цены и остатки могут измениться в течение дня.
+        </p>
       </div>
-
-      <div class="pdp__actions">
-        <a class="btn" href={contact.phoneHref} data-pdp-call>
-          <Icon name="phone" size={16} />
-          Позвонить
-        </a>
-        {
-          contact.telegram && (
-            <a
-              class="btn btn--ghost"
-              href={contact.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Написать в Telegram
-            </a>
-          )
-        }
-      </div>
-
-      <p class="pdp__hint">
-        Наличие подтверждает менеджер: цены и остатки могут измениться в течение дня.
-      </p>
     </div>
   </div>
 </dialog>

@@ -172,18 +172,33 @@ let scrollBeforeOpen = { x: 0, y: 0 };
 let gallery: string[] = [];
 let galleryIndex = 0;
 
+/** Длительность анимации закрытия карточки (см. `.pdp.is-closing .pdp__card`). */
+const PDP_CLOSE_MS = 300;
+
+function closePdp(): void {
+  if (!dialog || !dialog.open || dialog.classList.contains("is-closing")) return;
+  dialog.classList.add("is-closing");
+  window.setTimeout(() => {
+    if (!dialog) return;
+    dialog.classList.remove("is-closing");
+    dialog.close();
+  }, PDP_CLOSE_MS);
+}
+
 function initDialog(): void {
   dialog = qs<HTMLDialogElement>("#product-dialog");
   if (!dialog) return;
 
-  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.addEventListener("click", () => dialog?.close());
+  qs<HTMLButtonElement>("[data-pdp-close]", dialog)?.addEventListener("click", closePdp);
 
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog?.close();
+    const target = event.target as HTMLElement;
+    if (target === dialog || target.hasAttribute("data-pdp-scrim")) closePdp();
   });
 
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("dialog-open");
+    dialog?.classList.remove("is-closing");
     currentProduct = null;
     // Возврат фокуса браузер делает сам и может подскроллить страницу — возвращаем позицию.
     const restore = (): void => window.scrollTo(scrollBeforeOpen.x, scrollBeforeOpen.y);
@@ -191,8 +206,10 @@ function initDialog(): void {
     window.requestAnimationFrame(restore);
   });
 
-  dialog.addEventListener("cancel", () => {
-    document.documentElement.classList.remove("dialog-open");
+  // Escape: не закрываем мгновенно, а проигрываем ту же анимацию.
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closePdp();
   });
 }
 
@@ -218,6 +235,7 @@ function openProduct(id: string): void {
   const previousBehavior = rootStyle.scrollBehavior;
   rootStyle.scrollBehavior = "auto";
 
+  dialog.classList.remove("is-closing");
   dialog.showModal();
   document.documentElement.classList.add("dialog-open");
   window.scrollTo(scrollX, scrollY);
