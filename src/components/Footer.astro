@@ -3,10 +3,9 @@ import { brand, contact } from "../config/site";
 import Icon from "./Icon.astro";
 
 const year = new Date().getFullYear();
-const socials = [
-  contact.telegram ? { href: contact.telegram, label: "Telegram" } : null,
-  contact.whatsapp ? { href: contact.whatsapp, label: "WhatsApp" } : null,
-].filter((item): item is { href: string; label: string } => item !== null);
+const socials = contact.telegram
+  ? [{ href: contact.telegram, label: "Telegram" }]
+  : [];
 ---
 
 <footer class="footer">
@@ -20,8 +19,8 @@ const socials = [
         </p>
       </div>
       <p class="footer__note">
-        Каталог собирается из таблицы магазина: цены и наличие обновляются автоматически.
-        Информация на сайте не является публичной офертой.
+        Цены и наличие обновляются автоматически. Информация на сайте не является
+        публичной офертой.
       </p>
     </div>
 

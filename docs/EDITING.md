@@ -18,16 +18,14 @@ export const contact = {
   addressShort: "Георгиевский пр-т, 37к2",
   addressNote: "",                       // вторая строка под адресом; пусто — не показывается
   mapUrl: "https://yandex.ru/maps/-/CXs3i65j",
-  hours: "Ежедневно, 09:00 — 21:00",
+  hours: "Ежедневно, 09:00 — 20:00",
   delivery: "Доставка по городу — от 1 часа, самовывоз в день заказа",
-  email: "",                             // пусто — кнопки e-mail нет
   telegram: "https://t.me/zelflower_chatbot",
-  whatsapp: "",                          // пусто — кнопки WhatsApp нет
 };
 ```
 
 - `phone` — для глаз, `phoneHref` — для звонка. Меняете номер — меняйте **оба**.
-- Любое из `email` / `telegram` / `whatsapp` можно оставить пустым (`""`) — кнопка исчезнет.
+- `telegram` можно оставить пустым (`""`) — кнопка исчезнет.
 
 ### Название и описание — `brand`
 

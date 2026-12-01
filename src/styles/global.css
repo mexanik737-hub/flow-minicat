@@ -658,6 +658,17 @@ p {
   font-weight: 400;
 }
 
+.hero .eyebrow {
+  letter-spacing: 0.16em;
+}
+
+@media (max-width: 560px) {
+  .hero .eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+}
+
 .hero__lede {
   max-width: 34rem;
   color: var(--ink-soft);
