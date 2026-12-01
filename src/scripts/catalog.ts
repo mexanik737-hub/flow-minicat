@@ -169,6 +169,7 @@ function sortCards(cards: HTMLElement[], key: SortKey): HTMLElement[] {
 let dialog: HTMLDialogElement | null = null;
 let currentProduct: Product | null = null;
 let selection: { number: string; height: string } = { number: "", height: "" };
+let scrollBeforeOpen = { x: 0, y: 0 };
 
 function initDialog(): void {
   dialog = qs<HTMLDialogElement>("#product-dialog");
@@ -183,6 +184,10 @@ function initDialog(): void {
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("dialog-open");
     currentProduct = null;
+    // Возврат фокуса браузер делает сам и может подскроллить страницу — возвращаем позицию.
+    const restore = (): void => window.scrollTo(scrollBeforeOpen.x, scrollBeforeOpen.y);
+    restore();
+    window.requestAnimationFrame(restore);
   });
 
   dialog.addEventListener("cancel", () => {
@@ -206,6 +211,7 @@ function openProduct(id: string): void {
   // Chrome сбрасывает прокрутку документа при showModal(): запоминаем позицию и возвращаем её.
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
+  scrollBeforeOpen = { x: scrollX, y: scrollY };
   const rootStyle = document.documentElement.style;
   const previousBehavior = rootStyle.scrollBehavior;
   rootStyle.scrollBehavior = "auto";
