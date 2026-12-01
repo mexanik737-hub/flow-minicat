@@ -28,7 +28,7 @@ const title = buildSpread(["Соберём букет,", "пока вы едет
           {contact.phone}
         </a>
 
-        <div class="socials" data-reveal style="--reveal-delay:0.14s">
+        <div class="socials" data-reveal style="--reveal-delay:0.1s">
           {
             contact.telegram && (
               <a
@@ -54,7 +54,7 @@ const title = buildSpread(["Соберём букет,", "пока вы едет
         </div>
       </div>
 
-      <dl class="contacts__list" data-reveal style="--reveal-delay:0.14s">
+      <dl class="contacts__list" data-reveal style="--reveal-delay:0.1s">
         <div>
           <dt>Адрес</dt>
           <dd>
@@ -84,7 +84,7 @@ const title = buildSpread(["Соберём букет,", "пока вы едет
       data-map-lat={contact.geo.lat}
       data-map-lon={contact.geo.lon}
       data-reveal
-      style="--reveal-delay:0.2s"
+      style="--reveal-delay:0.14s"
     >
       <button class="map__trigger" type="button" data-map-open>
         <span class="map__pin" aria-hidden="true">

@@ -2154,8 +2154,8 @@ p {
 /* Карточки анимируются своим набором свойств, но с той же задержкой. */
 .js .card[data-reveal] {
   transition:
-    opacity 0.8s var(--ease) var(--reveal-delay, 0s),
-    transform 0.8s var(--ease) var(--reveal-delay, 0s),
+    opacity 1.15s var(--ease) var(--reveal-delay, 0s),
+    transform 1.15s var(--ease) var(--reveal-delay, 0s),
     border-color 0.3s var(--ease),
     box-shadow 0.3s var(--ease);
 }

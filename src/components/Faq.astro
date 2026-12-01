@@ -12,13 +12,13 @@ const head = buildSpread(["Коротко о важном"], { step: 26, total: 
         <h2 id="faq-title">
           <span class="spread" data-spread set:html={head.lines[0].html} />
         </h2>
-        <p data-reveal style="--reveal-delay:0.1s">
+        <p data-reveal style="--reveal-delay:0.05s">
           Доставка, оплата, свежесть и работа каталога. Если ответа нет — позвоните,
           мы на связи весь день.
         </p>
       </div>
 
-      <div data-reveal style="--reveal-delay:0.16s">
+      <div data-reveal style="--reveal-delay:0.1s">
         <div class="tabs" role="tablist" aria-label="Темы вопросов">
           {
             faqTopics.map((topic, index) => (

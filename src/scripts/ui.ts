@@ -45,6 +45,8 @@ export function initHeader(): void {
 
 /** Длительность CSS-перехода одной буквы заголовка (см. `.spread span`). */
 const SPREAD_LETTER_MS = 1250;
+/** Насколько раньше «хвоста» каскада запускаем контент секции. */
+const SEQUENCE_TAIL_MS = 320;
 
 /**
  * Появление блоков. Заголовки секций собираются по буквам: пока заголовок
@@ -110,7 +112,7 @@ export function initReveal(): void {
           lastDelay = Math.max(lastDelay, Number.parseFloat(letter.style.transitionDelay) || 0);
         }
       }
-      const total = lastDelay + SPREAD_LETTER_MS;
+      const total = Math.max(0, lastDelay + SPREAD_LETTER_MS - SEQUENCE_TAIL_MS);
 
       const spreadObserver = new IntersectionObserver(
         (entries) => {
