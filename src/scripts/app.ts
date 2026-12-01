@@ -1,3 +1,4 @@
+import { initBackdrop } from "./backdrop";
 import { initCatalog } from "./catalog";
 import {
   initAccordion,
@@ -8,7 +9,6 @@ import {
   initTabs,
   initTheme,
 } from "./ui";
-import { initWave } from "./wave";
 
 function boot(): void {
   initTheme();
@@ -16,7 +16,7 @@ function boot(): void {
   initMenu();
   initSpread();
   initReveal();
-  initWave();
+  initBackdrop();
   initTabs();
   initAccordion();
   initCatalog();

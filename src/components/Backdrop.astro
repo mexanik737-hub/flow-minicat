@@ -1,0 +1,13 @@
+---
+/**
+ * Сквозной фон страницы: мягкие градиентные пятна (CSS) + волновой слой (canvas).
+ * Лежит под контентом, не перехватывает события, уважает prefers-reduced-motion.
+ */
+---
+
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop__glow backdrop__glow--1"></div>
+  <div class="backdrop__glow backdrop__glow--2"></div>
+  <div class="backdrop__glow backdrop__glow--3"></div>
+  <canvas class="backdrop__waves" data-backdrop></canvas>
+</div>

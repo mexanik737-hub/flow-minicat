@@ -21,12 +21,11 @@
   --focus: oklch(0.18 0.004 60);
   --scrim: rgb(18 18 18 / 0.42);
 
-  --wave-1: rgb(28 28 27 / 0.075);
-  --wave-2: rgb(28 28 27 / 0.055);
-  --wave-3: rgb(28 28 27 / 0.04);
-  --wave-4: rgb(28 28 27 / 0.028);
-  --wave-line: rgb(28 28 27 / 0.14);
-
+  --backdrop-glow-1: rgb(126 118 108 / 0.12);
+  --backdrop-glow-2: rgb(168 158 146 / 0.18);
+  --backdrop-glow-3: rgb(96 92 86 / 0.1);
+  --backdrop-wave: rgb(28 28 27 / 0.045);
+  --backdrop-line: rgb(28 28 27 / 0.08);
   --font-display: "Cormorant Garamond", "PT Serif", Georgia, "Times New Roman", serif;
   --font-body: "Golos Text", "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
@@ -68,11 +67,11 @@
     --shadow-md: 0 2px 6px rgb(0 0 0 / 0.35), 0 28px 56px -28px rgb(0 0 0 / 0.7);
     --focus: oklch(0.968 0 0);
     --scrim: rgb(0 0 0 / 0.6);
-    --wave-1: rgb(245 245 242 / 0.1);
-    --wave-2: rgb(245 245 242 / 0.075);
-    --wave-3: rgb(245 245 242 / 0.055);
-    --wave-4: rgb(245 245 242 / 0.04);
-    --wave-line: rgb(245 245 242 / 0.14);
+    --backdrop-glow-1: rgb(250 248 242 / 0.1);
+    --backdrop-glow-2: rgb(190 184 174 / 0.09);
+    --backdrop-glow-3: rgb(255 252 245 / 0.07);
+    --backdrop-wave: rgb(245 245 242 / 0.05);
+    --backdrop-line: rgb(245 245 242 / 0.08);
   }
 }
 
@@ -92,11 +91,11 @@
   --shadow-md: 0 2px 6px rgb(0 0 0 / 0.35), 0 28px 56px -28px rgb(0 0 0 / 0.7);
   --focus: oklch(0.968 0 0);
   --scrim: rgb(0 0 0 / 0.6);
-  --wave-1: rgb(245 245 242 / 0.1);
-  --wave-2: rgb(245 245 242 / 0.075);
-  --wave-3: rgb(245 245 242 / 0.055);
-  --wave-4: rgb(245 245 242 / 0.04);
-  --wave-line: rgb(245 245 242 / 0.14);
+  --backdrop-glow-1: rgb(250 248 242 / 0.1);
+  --backdrop-glow-2: rgb(190 184 174 / 0.09);
+  --backdrop-glow-3: rgb(255 252 245 / 0.07);
+  --backdrop-wave: rgb(245 245 242 / 0.05);
+  --backdrop-line: rgb(245 245 242 / 0.08);
 }
 
 /* ------------------------------- базовое ------------------------------- */
@@ -140,6 +139,93 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+/* ----------------------------- фон страницы ----------------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.backdrop__glow {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-duration: 48s;
+}
+
+.backdrop__glow--1 {
+  width: 78vmax;
+  height: 78vmax;
+  left: -28vmax;
+  top: -32vmax;
+  background: radial-gradient(circle, var(--backdrop-glow-1) 0%, transparent 62%);
+  animation-name: glow-drift-1;
+}
+
+.backdrop__glow--2 {
+  width: 68vmax;
+  height: 68vmax;
+  right: -24vmax;
+  top: 4vmax;
+  background: radial-gradient(circle, var(--backdrop-glow-2) 0%, transparent 64%);
+  animation-name: glow-drift-2;
+  animation-duration: 56s;
+}
+
+.backdrop__glow--3 {
+  width: 82vmax;
+  height: 82vmax;
+  left: 10vmax;
+  bottom: -38vmax;
+  background: radial-gradient(circle, var(--backdrop-glow-3) 0%, transparent 66%);
+  animation-name: glow-drift-3;
+  animation-duration: 64s;
+}
+
+.backdrop__waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes glow-drift-1 {
+  to {
+    transform: translate3d(7vw, 5vh, 0) scale(1.1);
+  }
+}
+
+@keyframes glow-drift-2 {
+  to {
+    transform: translate3d(-6vw, 7vh, 0) scale(1.08);
+  }
+}
+
+@keyframes glow-drift-3 {
+  to {
+    transform: translate3d(5vw, -6vh, 0) scale(1.12);
+  }
+}
+
+main,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop__glow {
+    animation: none;
+  }
 }
 
 ::selection {
@@ -341,6 +427,7 @@ p {
 
 .header.is-scrolled {
   border-bottom-color: var(--line);
+  box-shadow: 0 12px 32px -24px rgb(0 0 0 / 0.35);
 }
 
 .header__inner {
@@ -550,17 +637,6 @@ p {
   position: relative;
   padding-block: clamp(3rem, 8vw, 6.5rem) clamp(2.5rem, 5vw, 4rem);
   overflow: clip;
-}
-
-.hero__wave {
-  position: absolute;
-  inset: -8% -8% auto auto;
-  width: min(72rem, 100%);
-  height: 132%;
-  z-index: 0;
-  opacity: 0.9;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 40%, transparent 78%);
 }
 
 .hero__inner {
@@ -904,10 +980,10 @@ p {
   overflow: hidden;
   transform-style: preserve-3d;
   transition:
+    opacity 0.8s var(--ease),
     border-color 0.3s var(--ease),
     box-shadow 0.3s var(--ease),
-    transform 0.3s var(--ease);
-  will-change: transform;
+    transform 0.8s var(--ease);
 }
 
 .card:hover {
@@ -1733,23 +1809,35 @@ p {
 
 /* ------------------------------ анимации --------------------------------- */
 
-[data-reveal] {
+.js [data-reveal] {
   opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.7s var(--ease),
-    transform 0.7s var(--ease);
+  transform: translate3d(0, 22px, 0);
+  transition-delay: var(--reveal-delay, 0s);
 }
 
-[data-reveal].is-visible {
+.js [data-reveal]:not(.card) {
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease),
+    filter 0.8s var(--ease);
+}
+
+.js [data-reveal="soft"] {
+  filter: blur(7px);
+}
+
+.js [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  .js [data-reveal] {
     opacity: 1;
     transform: none;
+    filter: none;
+    transition: none;
   }
 }
 

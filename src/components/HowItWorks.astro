@@ -5,9 +5,9 @@ import { steps } from "../config/site";
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Как заказать</p>
-      <h2 id="how-title">Три шага до букета</h2>
-      <p>
+      <p class="eyebrow" data-reveal>Как заказать</p>
+      <h2 id="how-title" data-reveal="soft" style="--reveal-delay:0.06s">Три шага до букета</h2>
+      <p data-reveal style="--reveal-delay:0.12s">
         Без корзины и регистрации: каталог показывает цены и варианты, заказ подтверждает
         менеджер по телефону.
       </p>
@@ -16,7 +16,7 @@ import { steps } from "../config/site";
     <div class="steps">
       {
         steps.map((step, index) => (
-          <article class="step" data-reveal>
+          <article class="step" data-reveal style={`--reveal-delay:${0.1 + index * 0.09}s`}>
             <span class="step__num">{String(index + 1).padStart(2, "0")}</span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>

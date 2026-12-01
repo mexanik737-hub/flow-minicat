@@ -5,9 +5,10 @@ import type { Product } from "../lib/catalog";
 
 interface Props {
   product: Product;
+  index?: number;
 }
 
-const { product } = Astro.props;
+const { product, index = 0 } = Astro.props;
 
 const photo = assetUrl(product.photo);
 const price = formatPrice(product.priceFrom);
@@ -23,6 +24,7 @@ const searchText = normalize(
 <article
   class="card"
   data-product
+  data-reveal
   data-id={product.id}
   data-category={product.categorySlug}
   data-available={product.available ? "1" : "0"}
@@ -30,6 +32,7 @@ const searchText = normalize(
   data-price={product.priceFrom ?? 0}
   data-title={product.title}
   data-search={searchText}
+  style={`--reveal-delay:${((index % 4) * 0.06).toFixed(2)}s`}
 >
   <div class="card__media">
     {

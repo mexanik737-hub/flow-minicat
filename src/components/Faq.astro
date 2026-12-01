@@ -6,15 +6,15 @@ import { faqTopics } from "../config/site";
   <div class="container">
     <div class="faq">
       <div class="section-head">
-        <p class="eyebrow">Вопросы</p>
-        <h2 id="faq-title">Коротко о важном</h2>
-        <p>
+        <p class="eyebrow" data-reveal>Вопросы</p>
+        <h2 id="faq-title" data-reveal="soft" style="--reveal-delay:0.06s">Коротко о важном</h2>
+        <p data-reveal style="--reveal-delay:0.12s">
           Доставка, оплата, свежесть и работа каталога. Если ответа нет — позвоните,
           мы на связи весь день.
         </p>
       </div>
 
-      <div>
+      <div data-reveal style="--reveal-delay:0.16s">
         <div class="tabs" role="tablist" aria-label="Темы вопросов">
           {
             faqTopics.map((topic, index) => (
