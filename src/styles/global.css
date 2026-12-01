@@ -549,6 +549,7 @@ p {
 
 .catalog__toolbar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-block: 1.25rem;
   border-block: 1px solid var(--line);
@@ -559,6 +560,7 @@ p {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .search svg {
@@ -615,12 +617,14 @@ p {
   align-items: center;
   gap: 0.75rem 1rem;
   justify-content: space-between;
+  min-width: 0;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 @media (max-width: 720px) {
@@ -629,8 +633,10 @@ p {
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
+    width: 100%;
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
+    -webkit-overflow-scrolling: touch;
   }
 
   .chips::-webkit-scrollbar {
@@ -726,7 +732,7 @@ p {
   height: 1.3rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
-  background: var(--bg-elev);
+  background: var(--bg-soft);
   position: relative;
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
   flex: none;
@@ -740,7 +746,7 @@ p {
   width: calc(1.3rem - 6px);
   height: calc(1.3rem - 6px);
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--ink-soft);
   transition: transform 0.2s var(--ease), background 0.2s var(--ease);
 }
 
