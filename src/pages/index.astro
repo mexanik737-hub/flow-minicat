@@ -6,7 +6,7 @@ import HowItWorks from "../components/HowItWorks.astro";
 import Faq from "../components/Faq.astro";
 import Contacts from "../components/Contacts.astro";
 import catalogData from "../data/catalog.json";
-import { brand, contact } from "../config/site";
+import { brand, contact, faqTopics } from "../config/site";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
@@ -14,50 +14,99 @@ const base = import.meta.env.BASE_URL;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const siteUrl = new URL(base, site).href;
 
+const absolute = (path: string): string =>
+  new URL(`${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}`, site).href;
+
 const title = `${brand.name} в Зеленограде — каталог срезки и авторских букетов`;
 const description = `${brand.description} ${catalog.stats.products} позиций, ${catalog.categories.length} категорий. Телефон: ${contact.phone}. Адрес: ${contact.addressShort}.`;
 
+const storeId = `${siteUrl}#store`;
 const storeJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Store",
-  name: brand.name,
-  description: brand.description,
-  url: siteUrl,
-  telephone: contact.phone,
-  priceRange: "₽₽",
-  currenciesAccepted: "RUB",
-  hasMap: contact.mapUrl,
-  areaServed: brand.city,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Зеленоград, Георгиевский проспект, 37к2",
-    addressLocality: "Москва",
-    addressRegion: "Москва",
-    addressCountry: "RU",
-  },
-  openingHours: "Mo-Su 09:00-20:00",
-  department: {
-    "@type": "ItemList",
-    numberOfItems: catalog.products.length,
-    itemListElement: catalog.products.map((product, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.title,
-        category: product.category,
-        description: product.description || undefined,
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "RUB",
-          price: product.priceFrom ?? undefined,
-          availability: product.available
-            ? "https://schema.org/InStock"
-            : "https://schema.org/PreOrder",
-        },
+  "@graph": [
+    {
+      "@type": "Store",
+      "@id": storeId,
+      name: brand.name,
+      description: brand.description,
+      url: siteUrl,
+      image: absolute("og.jpg"),
+      logo: absolute("favicon.svg"),
+      telephone: contact.phone,
+      priceRange: "₽₽",
+      currenciesAccepted: "RUB",
+      paymentAccepted: "Наличные, банковская карта, СБП",
+      hasMap: contact.mapUrl,
+      areaServed: { "@type": "City", name: "Зеленоград" },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Георгиевский проспект, 37к2",
+        addressLocality: "Зеленоград",
+        addressRegion: "Москва",
+        addressCountry: "RU",
       },
-    })),
-  },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: contact.geo.lat,
+        longitude: contact.geo.lon,
+      },
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: "09:00",
+        closes: "20:00",
+      },
+      sameAs: [contact.telegram, contact.mapUrl],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      url: siteUrl,
+      name: `${brand.name} — ${brand.tagline}`,
+      inLanguage: "ru-RU",
+      publisher: { "@id": storeId },
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${siteUrl}#catalog`,
+      name: "Каталог цветов и букетов",
+      numberOfItems: catalog.products.length,
+      itemListElement: catalog.products.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name: product.title,
+          category: product.category,
+          description: product.description || undefined,
+          image: product.photo ? absolute(product.photo) : undefined,
+          url: siteUrl,
+          offers: product.priceFrom
+            ? {
+                "@type": "Offer",
+                priceCurrency: "RUB",
+                price: product.priceFrom,
+                availability: product.available
+                  ? "https://schema.org/InStock"
+                  : "https://schema.org/PreOrder",
+                url: siteUrl,
+              }
+            : undefined,
+        },
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}#faq`,
+      mainEntity: faqTopics.flatMap((topic) =>
+        topic.items.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      ),
+    },
+  ],
 };
 ---
 

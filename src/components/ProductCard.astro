@@ -19,6 +19,10 @@ const variantsLabel =
 const searchText = normalize(
   [product.title, product.category, product.description].join(" "),
 );
+const altText =
+  product.category && normalize(product.category) !== normalize(product.title)
+    ? `${product.title} — ${product.category}`
+    : product.title;
 ---
 
 <article
@@ -39,10 +43,11 @@ const searchText = normalize(
       photo ? (
         <img
           src={photo}
-          alt={product.title}
+          alt={altText}
           width="800"
           height="1000"
-          loading="lazy"
+          loading={index < 4 ? "eager" : "lazy"}
+          fetchpriority={index === 0 ? "high" : undefined}
           decoding="async"
         />
       ) : (

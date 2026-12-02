@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { brand, contact } from "../config/site";
+
+const title = `Страница не найдена — ${brand.name} в Зеленограде`;
+const description = `Такой страницы нет. Вернитесь в каталог ${brand.name} или позвоните: ${contact.phone}.`;
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="notfound">
+    <div class="container">
+      <p class="notfound__code">404</p>
+      <h1 class="notfound__title">Страница не найдена</h1>
+      <p class="notfound__text">
+        Возможно, ссылка устарела или в адресе опечатка. Вернитесь в каталог — там срезка,
+        экзотика и авторские букеты.
+      </p>
+      <div class="notfound__actions">
+        <a class="btn" href="/">Смотреть каталог</a>
+        <a class="btn btn--ghost" href={contact.phoneHref}>Позвонить</a>
+      </div>
+      <p class="notfound__meta">
+        {brand.name} · {contact.addressShort} · {contact.hours}
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: 70vh;
+    display: grid;
+    place-items: center;
+    padding: 96px 0 120px;
+    text-align: center;
+  }
+
+  .notfound__code {
+    margin: 0 0 8px;
+    font-family: var(--font-display, serif);
+    font-size: clamp(4rem, 12vw, 8rem);
+    line-height: 0.9;
+    opacity: 0.18;
+  }
+
+  .notfound__title {
+    margin: 0 0 12px;
+  }
+
+  .notfound__text {
+    max-width: 46ch;
+    margin: 0 auto 24px;
+  }
+
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .notfound__meta {
+    margin-top: 28px;
+    color: var(--muted, #6d6460);
+    font-size: 0.875rem;
+  }
+</style>
