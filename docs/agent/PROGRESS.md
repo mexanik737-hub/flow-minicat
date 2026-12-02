@@ -1,5 +1,7 @@
 # Прогресс
 
+**Сайт опубликован:** https://mexanik737-hub.github.io/tsvety-zelenograd/ (GitHub Pages, 2026-12-02).
+
 Обновлено: 2026-12-01.
 
 ## Сделано
