@@ -247,6 +247,18 @@
 | Живой сайт | HTTP 200, заголовок «Цветы в Зеленограде», 26 карточек, 19 фото, шрифты загружены, 0 ошибок консоли, 0 неудачных запросов; 16 проверенных ассетов — все 200 |
 | Гейт согласия | на публичном адресе показывается, после «Принять» контент открывается |
 
+## Свой домен 2026-12-02
+
+| Проверка | Результат |
+|---|---|
+| DNS | Cloudflare, `A @` → 185.199.108–111.153 (4 шт.), `AAAA` 2606:50c0:8000–8003::153, `CNAME www` → mexanik737-hub.github.io, все DNS only |
+| HTTP | `http://zelflower.ru/` → 301 `https://zelflower.ru/` |
+| HTTPS | сертификат Let's Encrypt на `zelflower.ru` + `www.zelflower.ru`, срок до 2027-03-02, `https://zelflower.ru/` → 200, корректный title |
+| www | `https://www.zelflower.ru/` → 301 на apex |
+| Sitemap / robots | `https://zelflower.ru/sitemap.xml` → 200, `<loc>https://zelflower.ru/</loc>`; `robots.txt` → 200 со ссылкой на sitemap |
+| Enforce HTTPS | включён, http принудительно уходит на https |
+| github.io | `https://mexanik737-hub.github.io/flow-minicat/` → 301 на домен |
+
 ## Не проверено (честно)
 
 | Что | Почему |

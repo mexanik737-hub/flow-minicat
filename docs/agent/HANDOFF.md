@@ -1,9 +1,9 @@
-# Передача следующей сессии
+﻿# Передача следующей сессии
 
 Состояние на 2026-12-02: сайт **опубликован** на GitHub Pages.
 
-- Адрес: https://mexanik737-hub.github.io/tsvety-zelenograd/
-- Репозиторий: https://github.com/mexanik737-hub/tsvety-zelenograd (публичный, ветка `main`)
+- Адрес: https://zelflower.ru/ (свой домен, Cloudflare DNS, HTTPS, Enforce HTTPS включён)
+- Репозиторий: https://github.com/mexanik737-hub/flow-minicat (публичный, ветка `main`)
 - Пайплайн: push в `main` → workflow `Deploy` → сборка и выкладка; плюс cron каждые 3 часа
   (пересборка из Google Sheets) и `repository_dispatch` типа `catalog-sync`.
 

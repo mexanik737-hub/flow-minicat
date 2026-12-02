@@ -1,6 +1,6 @@
-# Прогресс
+﻿# Прогресс
 
-**Сайт опубликован:** https://mexanik737-hub.github.io/tsvety-zelenograd/ (GitHub Pages, 2026-12-02).
+**Сайт опубликован:** https://zelflower.ru/ (свой домен на GitHub Pages, HTTPS, 2026-12-02).
 
 Обновлено: 2026-12-01.
 
