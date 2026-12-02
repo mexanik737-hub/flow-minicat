@@ -790,7 +790,12 @@ p {
   display: block;
 }
 
-.spread span {
+/* слово — неделимая единица: перенос только между словами */
+.spread__word {
+  display: inline-block;
+}
+
+.spread span:not(.spread__word) {
   display: inline-block;
   margin-right: var(--spread, 0.02em);
   opacity: 0;
@@ -800,7 +805,7 @@ p {
     transform 1.25s var(--ease);
 }
 
-.spread.is-ready span {
+.spread.is-ready span:not(.spread__word) {
   opacity: 1;
   transform: none;
 }
@@ -810,7 +815,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spread span {
+  .spread span:not(.spread__word) {
     opacity: 1;
     transform: none;
   }

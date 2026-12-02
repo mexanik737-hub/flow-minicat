@@ -39,19 +39,30 @@ export function buildSpread(lines: string[], options: SpreadOptions = {}): Sprea
     const chars = [...line];
     const maxGap = chars.length > 1 ? (2 * totalEm) / chars.length : 0;
 
-    const html = chars
-      .map((char, position) => {
-        const delay = cursor * step;
-        lastDelay = Math.max(lastDelay, delay);
-        cursor += 1;
+    // Каждое слово — отдельный inline-block: браузер не может перенести
+    // строку внутри слова, только между словами.
+    let linePosition = 0;
+    const html = line
+      .split(" ")
+      .filter(Boolean)
+      .map((word) => {
+        const letters = [...word]
+          .map((char) => {
+            const delay = cursor * step;
+            lastDelay = Math.max(lastDelay, delay);
+            const position = linePosition;
+            cursor += 1;
+            linePosition += 1;
 
-        const spread =
-          /[,.!?;:]/.test(char) ? 0 : (maxGap * position) / Math.max(1, chars.length - 1);
-        const content = escapeHtml(char === " " ? "\u00a0" : char);
+            const spread =
+              /[,.!?;:]/.test(char) ? 0 : (maxGap * position) / Math.max(1, chars.length - 1);
+            return `<span style="--spread:${spread.toFixed(3)}em;transition-delay:${delay}ms">${escapeHtml(char)}</span>`;
+          })
+          .join("");
 
-        return `<span style="--spread:${spread.toFixed(3)}em;transition-delay:${delay}ms">${content}</span>`;
+        return `<span class="spread__word">${letters}</span>`;
       })
-      .join("");
+      .join(" ");
 
     return { html, italic: lines.length > 1 && lineIndex === lines.length - 1 };
   });
