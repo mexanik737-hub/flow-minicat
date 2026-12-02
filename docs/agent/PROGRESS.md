@@ -1,4 +1,4 @@
-﻿# Прогресс
+# Прогресс
 
 **Сайт опубликован:** https://zelflower.ru/ (свой домен на GitHub Pages, HTTPS, 2026-12-02).
 
@@ -16,7 +16,9 @@
 - **Темы.** Светлая/тёмная, переключатель с сохранением, системная по умолчанию, без FOUC.
 - **Шрифты.** Локальные woff2 (Cormorant Garamond + Golos Text, кириллица/латиница), 6 файлов.
 - **SEO.** canonical, OG/Twitter с `og.jpg` 1200×630, JSON-LD `Store` + `ItemList`, favicon, robots.
-- **Менеджер фото.** `apps-script/`: `Code.gs`, `PhotoManager.html`, `appsscript.json`, README.
+- **Менеджер товаров.** Apps Script в таблице: фото (загрузка, порядок, главное, удаление) и данные
+  товара (название, категория, описание, популярность, вариации, создание и удаление товара).
+  Фото — `src/data/photos.json`, данные — листы «Товары»/«Вариации».
 - **Доставка.** GitHub Actions (check → sync → build → Pages + артефакт `site-dist`), cron 3 ч,
   dispatch, поддержка `public/CNAME` и внешних `SITE_URL`/`BASE_PATH`.
 - **Документация.** README, docs/agent/*, инструкция Apps Script.
