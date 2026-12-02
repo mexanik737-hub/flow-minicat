@@ -19,7 +19,6 @@ const SHEET_ID =
 const SHEETS = { products: "Товары", variants: "Вариации" };
 const OUT_FILE = path.join("src", "data", "catalog.json");
 const REPORT_FILE = path.join("src", "data", "catalog.report.json");
-const PHOTOS_FILE = path.join("src", "data", "photos.json");
 const OFFLINE = process.argv.includes("--offline");
 
 const log = (...args) => console.log("[sync]", ...args);
@@ -118,6 +117,18 @@ function normalizePhoto(value) {
 }
 
 /**
+ * Фото товара в таблице — упорядоченный список путей через запятую:
+ * "/photos/p1-roza-ekvador-1.webp, /photos/p1-roza-ekvador-2.webp".
+ * Порядок задаёт галерею на сайте, первое фото — главное.
+ */
+function parsePhotoList(value) {
+  return clean(value)
+    .split(/[,\n;]+/)
+    .map((item) => normalizePhoto(item))
+    .filter(Boolean);
+}
+
+/**
  * Фото из таблицы считается «главным» и хранится в полном размере.
  * Для плитки каталога берём облегчённый сосед `<имя>-640.webp`, если он есть в репозитории.
  */
@@ -195,7 +206,7 @@ function toRecords(rows, requiredHeaders, label, optionalHeaders = []) {
 
 /* ---------------------------- transform ---------------------------- */
 
-function buildCatalog(productsRecords, variantsRecords, localPhotos = {}) {
+function buildCatalog(productsRecords, variantsRecords) {
   const variantRows = variantsRecords.map((record) => ({
     productId: clean(record.product_id).replace(/\.0+$/, ""),
     title: clean(record.title),
@@ -249,14 +260,11 @@ function buildCatalog(productsRecords, variantsRecords, localPhotos = {}) {
       categories.set(categorySlug, { slug: categorySlug, title: category, key: category });
     }
 
-    const sheetPhoto = normalizePhoto(record.photo_url);
-    const entry = localPhotos[id];
-    const galleryPhotos = Array.isArray(entry) ? entry : entry?.gallery ?? [];
-    const cardPhoto = Array.isArray(entry) ? null : entry?.card ?? null;
-    const photos = [];
-    for (const item of [sheetPhoto, ...galleryPhotos].filter(Boolean)) {
-      if (!photos.includes(item)) photos.push(item);
-    }
+    // Единственный источник правды по фото — список в таблице (столбец D):
+    // он задаёт и состав галереи, и порядок. Первое фото — главное.
+    const photos = parsePhotoList(record.photo_url);
+    const mainPhoto = photos[0] ?? null;
+    const photo = (mainPhoto ? cardPhotoVariant(mainPhoto) : null) ?? mainPhoto;
 
     products.push({
       id,
@@ -264,7 +272,7 @@ function buildCatalog(productsRecords, variantsRecords, localPhotos = {}) {
       category,
       categorySlug,
       description: clean(record.description),
-      photo: cardPhotoVariant(sheetPhoto) ?? sheetPhoto ?? cardPhoto ?? photos[0] ?? null,
+      photo,
       photos,
       popular: parseBool(record.is_popular),
       variants: productVariants.map((variant, index) => ({
@@ -357,15 +365,6 @@ async function readExisting() {
   }
 }
 
-/** Локальные фото: { "<product_id>": ["photos/..."] }, подготовлены заранее. */
-async function readLocalPhotos() {
-  try {
-    return JSON.parse(await readFile(PHOTOS_FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-
 async function main() {
   if (OFFLINE) {
     const existing = await readExisting();
@@ -405,7 +404,7 @@ async function main() {
 
   if (productsRecords.length === 0) throw new Error("лист «Товары» пуст");
 
-  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, await readLocalPhotos());
+  const { catalog, report } = buildCatalog(productsRecords, variantsRecords);
 
   await writeFile(OUT_FILE, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
   await writeFile(REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, "utf8");
