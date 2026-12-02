@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import Backdrop from "../components/Backdrop.astro";
-import Consent from "../components/Consent.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { fontFaces } from "../config/fonts.generated";
@@ -76,8 +75,9 @@ const preload = [
     <meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)" />
     <meta name="format-detection" content="telephone=no" />
 
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+    <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="icon" href={`${base}logo-512.webp`} type="image/webp" sizes="512x512" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} sizes="180x180" />
 
     {preload.map((file) => (
@@ -94,9 +94,6 @@ const preload = [
           if (stored === "dark" || stored === "light") {
             document.documentElement.dataset.theme = stored;
           }
-          if (localStorage.getItem("consent") !== "1") {
-            document.documentElement.classList.add("consent-pending");
-          }
         } catch {
           /* приватный режим — работаем на системной теме */
         }
@@ -112,7 +109,6 @@ const preload = [
       <slot />
     </main>
     <Footer />
-    <Consent />
 
     <script>
       import "../scripts/app";

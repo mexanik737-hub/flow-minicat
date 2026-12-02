@@ -85,7 +85,6 @@ export function initReveal(): void {
     { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
   );
 
-  whenConsentReady(() => {
     for (const item of items) {
       if (!gated.has(item)) observer.observe(item);
     }
@@ -128,7 +127,6 @@ export function initReveal(): void {
 
       spreadObserver.observe(spreadList[0]);
     }
-  });
 }
 
 /** Стрелки между шагами: ставим сразу после заголовка шага, на его уровне. */
@@ -272,46 +270,6 @@ function collapse(button: HTMLButtonElement, panel: HTMLElement, reduced: boolea
     panel.classList.remove("is-open");
     panel.hidden = true;
   };
-}
-
-/** Анимации входа запускаем только после согласия: иначе они проиграются за баннером. */
-function whenConsentReady(callback: () => void): void {
-  if (!document.documentElement.classList.contains("consent-pending")) {
-    callback();
-    return;
-  }
-  window.addEventListener("consent:accepted", callback, { once: true });
-}
-
-/** Экран согласия с cookie: контент под ним скрыт до нажатия «Принять». */
-export function initConsent(): void {
-  const root = document.documentElement;
-  const banner = document.querySelector<HTMLElement>("[data-consent]");
-  const accept = document.querySelector<HTMLButtonElement>("[data-consent-accept]");
-  const main = document.querySelector<HTMLElement>("main");
-  if (!banner || !accept) return;
-
-  if (!root.classList.contains("consent-pending")) {
-    banner.setAttribute("hidden", "");
-    return;
-  }
-
-  main?.setAttribute("aria-hidden", "true");
-  window.requestAnimationFrame(() => accept.focus({ preventScroll: true }));
-
-  accept.addEventListener("click", () => {
-    try {
-      localStorage.setItem("consent", "1");
-    } catch {
-      /* приватный режим — согласие действует до конца сессии */
-    }
-    root.classList.remove("consent-pending");
-    main?.removeAttribute("aria-hidden");
-    banner.setAttribute("hidden", "");
-    main?.setAttribute("tabindex", "-1");
-    main?.focus({ preventScroll: true });
-    window.dispatchEvent(new Event("consent:accepted"));
-  });
 }
 
 /** Карта в контактах: сторонний iframe подключается только по клику. */
