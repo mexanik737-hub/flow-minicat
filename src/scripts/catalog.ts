@@ -20,7 +20,7 @@ const state: Filters = {
   category: "all",
   sort: "popular",
   popularOnly: false,
-  showUnavailable: false,
+  showUnavailable: true,
 };
 
 const qs = <T extends Element>(selector: string, root: ParentNode = document): T | null =>
@@ -126,7 +126,7 @@ export function initCatalog(): void {
     state.query = "";
     state.category = "all";
     state.popularOnly = false;
-    state.showUnavailable = false;
+    state.showUnavailable = true;
     state.sort = "popular";
     apply();
   });
@@ -476,6 +476,7 @@ function readUrl(): void {
   state.query = query;
   state.category = category;
   if (params.get("popular") === "1") state.popularOnly = true;
+  state.showUnavailable = params.get("hide") !== "1";
   if (params.get("all") === "1") state.showUnavailable = true;
 }
 
@@ -484,7 +485,7 @@ function writeUrl(): void {
   if (state.query) params.set("q", state.query);
   if (state.category !== "all") params.set("cat", state.category);
   if (state.popularOnly) params.set("popular", "1");
-  if (state.showUnavailable) params.set("all", "1");
+  if (!state.showUnavailable) params.set("hide", "1");
   const search = params.toString();
   const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
   window.history.replaceState(null, "", url);

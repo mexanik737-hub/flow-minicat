@@ -1,4 +1,4 @@
----
+﻿---
 import catalogData from "../data/catalog.json";
 import Icon from "./Icon.astro";
 import ProductCard from "./ProductCard.astro";
@@ -104,7 +104,7 @@ const totalLabel = `${catalog.stats.products} ${plural(
     <div class="result-line" data-reveal>
       <output data-result-count aria-live="polite">{totalLabel}</output>
       <label class="toggle">
-        <input type="checkbox" data-unavailable-toggle />
+        <input type="checkbox" data-unavailable-toggle checked />
         Показать под заказ
       </label>
     </div>

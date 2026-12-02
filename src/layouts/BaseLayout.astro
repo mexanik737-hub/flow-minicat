@@ -77,7 +77,8 @@ const preload = [
     <meta name="format-detection" content="telephone=no" />
 
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href={`${base}favicon.svg`} />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} sizes="180x180" />
 
     {preload.map((file) => (
       <link rel="preload" href={`${base}fonts/${file}`} as="font" type="font/woff2" crossorigin />
