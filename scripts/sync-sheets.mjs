@@ -10,6 +10,7 @@
  *
  * Переменные окружения: SHEET_ID (по умолчанию — таблица магазина).
  */
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -114,6 +115,16 @@ function normalizePhoto(value) {
   if (!raw) return null;
   if (/^https?:\/\//i.test(raw)) return raw;
   return raw.replace(/^\/+/, "");
+}
+
+/**
+ * Фото из таблицы считается «главным» и хранится в полном размере.
+ * Для плитки каталога берём облегчённый сосед `<имя>-640.webp`, если он есть в репозитории.
+ */
+function cardPhotoVariant(photo) {
+  if (!photo || /^https?:\/\//i.test(photo) || !/\.webp$/i.test(photo)) return null;
+  const candidate = photo.replace(/\.webp$/i, "-640.webp");
+  return existsSync(path.join("public", candidate)) ? candidate : null;
 }
 
 /** Число из подписи вариации: «15 шт.» → 15, «40 см» → 40. */
@@ -253,7 +264,7 @@ function buildCatalog(productsRecords, variantsRecords, localPhotos = {}) {
       category,
       categorySlug,
       description: clean(record.description),
-      photo: sheetPhoto ?? cardPhoto ?? photos[0] ?? null,
+      photo: cardPhotoVariant(sheetPhoto) ?? sheetPhoto ?? cardPhoto ?? photos[0] ?? null,
       photos,
       popular: parseBool(record.is_popular),
       variants: productVariants.map((variant, index) => ({
