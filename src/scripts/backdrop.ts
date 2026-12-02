@@ -9,7 +9,6 @@ interface Wave {
   freq: number;
   speed: number;
   fill: string;
-  line: string;
 }
 
 export function initBackdrop(): void {
@@ -39,7 +38,6 @@ export function initBackdrop(): void {
         freq: 0.9,
         speed: 0.00052,
         fill: pick("--backdrop-wave", "rgba(28, 28, 27, 0.05)"),
-        line: pick("--backdrop-line", "rgba(28, 28, 27, 0.1)"),
       },
       {
         base: 0.71,
@@ -47,7 +45,6 @@ export function initBackdrop(): void {
         freq: 1.25,
         speed: 0.00072,
         fill: pick("--backdrop-wave", "rgba(28, 28, 27, 0.04)"),
-        line: pick("--backdrop-line", "rgba(28, 28, 27, 0.08)"),
       },
       {
         base: 0.84,
@@ -55,7 +52,6 @@ export function initBackdrop(): void {
         freq: 1.7,
         speed: 0.00094,
         fill: pick("--backdrop-wave", "rgba(28, 28, 27, 0.03)"),
-        line: pick("--backdrop-line", "rgba(28, 28, 27, 0.06)"),
       },
     ];
   };
@@ -94,15 +90,6 @@ export function initBackdrop(): void {
       ctx.closePath();
       ctx.fillStyle = gradient;
       ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(points[0][0], points[0][1]);
-      for (let index = 1; index < points.length; index += 1) {
-        ctx.lineTo(points[index][0], points[index][1]);
-      }
-      ctx.strokeStyle = wave.line;
-      ctx.lineWidth = 1;
-      ctx.stroke();
     }
   };
 
