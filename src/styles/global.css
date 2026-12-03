@@ -1969,6 +1969,18 @@ p {
   border: 0;
 }
 
+/* Тёмная тема для встроенной карты Яндекса: виджет не умеет тёмный режим,
+   поэтому инвертируем цвета iframe в тёмной теме сайта. */
+:root[data-theme="dark"] .map iframe {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.92) saturate(0.85);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .map iframe {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.92) saturate(0.85);
+  }
+}
+
 @media (max-width: 560px) {
   .map,
   .map__trigger,
