@@ -431,7 +431,22 @@ function updateMedia(product: Product, photos: string[]): void {
     }
   }
 
-  if (photos.length > 1) media.append(buildThumbs(product, photos));
+  if (photos.length > 1) {
+    const counter = document.createElement("span");
+    counter.className = "pdp__counter";
+    counter.textContent = `${galleryIndex + 1} / ${photos.length}`;
+    counter.setAttribute("aria-label", `Фото ${galleryIndex + 1} из ${photos.length}`);
+    counter.setAttribute("aria-live", "polite");
+    media.append(counter);
+    media.append(buildThumbs(product, photos));
+  }
+}
+
+/** Миниатюры грузим облегчённой версией -640.webp, с откатом на полное фото. */
+function thumbUrl(photo: string): string {
+  const url = assetUrl(photo) ?? "";
+  if (/^https?:/i.test(url) || !/\.webp$/i.test(url)) return url;
+  return url.replace(/\.webp$/i, "-640.webp");
 }
 
 function buildThumbs(product: Product, photos: string[]): HTMLElement {
@@ -446,10 +461,14 @@ function buildThumbs(product: Product, photos: string[]): HTMLElement {
     button.setAttribute("aria-pressed", String(index === galleryIndex));
 
     const img = document.createElement("img");
-    img.src = assetUrl(photo) ?? "";
+    const full = assetUrl(photo) ?? "";
+    img.src = thumbUrl(photo);
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
+    img.addEventListener("error", () => {
+      if (full && img.src !== full) img.src = full;
+    });
     button.append(img);
 
     button.addEventListener("click", () => {
