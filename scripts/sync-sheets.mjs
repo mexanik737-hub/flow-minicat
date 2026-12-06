@@ -11,18 +11,17 @@
  * Переменные окружения: SHEET_ID (по умолчанию — таблица магазина).
  */
 import { existsSync, readdirSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SHEET_ID =
   process.env.SHEET_ID || "1iE1Jximu5xEHjvTHOm5ydXW36CM3JPptTBXiaBnRLTo";
 const SHEETS = { products: "Товары", variants: "Вариации" };
 const OUT_FILE = path.join("src", "data", "catalog.json");
-const REPORT_FILE = path.join("src", "data", "catalog.report.json");
-const PHOTOS_FILE = path.join("src", "data", "photos.json");
 const PHOTOS_DIR = path.join("public", "photos");
 const PHOTO_EXT = /\.(webp|jpe?g|png)$/i;
 const OFFLINE = process.argv.includes("--offline");
+const IF_MISSING = process.argv.includes("--if-missing");
 
 const log = (...args) => console.log("[sync]", ...args);
 
@@ -137,16 +136,18 @@ function thumbName(file) {
 }
 
 /**
- * Индекс фото по имени файла: `p<ID>[-_ .любой_текст].webp|jpg|png`.
- * Пример: p27-1.jpg, p27-роза-2.webp, p3.webp → { "27": [...], "3": [...] }.
- * Файлы `-640.webp` и нераспознанные имена пропускаются.
+ * Индекс фото по имени файла. Основной формат — `p<ID>-<номер>.webp|jpg|png`
+ * (p1-1, p1-2, …, p10-7). Старые имена `p<ID>-<текст>-<номер>` поддерживаются
+ * для совместимости. Файлы `-640.webp`/`-640.avif` и нераспознанные пропускаются.
  */
 function scanPhotoFiles(dir = PHOTOS_DIR) {
   const result = new Map();
   if (!existsSync(dir)) return result;
   for (const file of readdirSync(dir)) {
-    if (!PHOTO_EXT.test(file) || /-640\.webp$/i.test(file)) continue;
-    const match = file.match(/^p(\d+)(.*)\.(webp|jpe?g|png)$/i);
+    if (!PHOTO_EXT.test(file) || /-640\.(webp|jpe?g|png|avif)$/i.test(file)) continue;
+    const match =
+      file.match(/^p(\d+)-(\d+)\.(webp|jpe?g|png)$/i) ||
+      file.match(/^p(\d+)(.*)\.(webp|jpe?g|png)$/i);
     if (!match) continue;
     const id = String(Number(match[1]));
     if (!result.has(id)) result.set(id, []);
@@ -163,9 +164,13 @@ function scanPhotoFiles(dir = PHOTOS_DIR) {
   return result;
 }
 
-/** Догенерирует -640.webp для фото, у которых его нет. Возвращает число созданных. */
+/** Догенерирует облегчённые версии -640.webp и -640.avif, если их нет. */
 async function ensureThumbs(files) {
-  const missing = [...new Set(files)].filter((file) => !existsSync(path.join(PHOTOS_DIR, thumbName(file))));
+  const unique = [...new Set(files)];
+  const missing = unique.filter((file) => {
+    return !existsSync(path.join(PHOTOS_DIR, thumbName(file))) ||
+      !existsSync(path.join(PHOTOS_DIR, thumbName(file).replace(/\.webp$/i, ".avif")));
+  });
   if (!missing.length) return 0;
   let sharp;
   try {
@@ -176,13 +181,24 @@ async function ensureThumbs(files) {
   }
   let created = 0;
   for (const file of missing) {
+    const source = path.join(PHOTOS_DIR, file);
+    const thumb = path.join(PHOTOS_DIR, thumbName(file));
     try {
-      await sharp(path.join(PHOTOS_DIR, file))
-        .rotate()
-        .resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toFile(path.join(PHOTOS_DIR, thumbName(file)));
-      created += 1;
+      if (!existsSync(thumb)) {
+        const buffer = await sharp(source)
+          .rotate()
+          .resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 80 })
+          .toBuffer();
+        await writeFile(thumb, buffer);
+        await writeFile(thumb.replace(/\.webp$/i, ".avif"),
+          await sharp(buffer).avif({ quality: 55, effort: 4 }).toBuffer());
+        created += 1;
+      } else if (!existsSync(thumb.replace(/\.webp$/i, ".avif"))) {
+        await writeFile(thumb.replace(/\.webp$/i, ".avif"),
+          await sharp(thumb).avif({ quality: 55, effort: 4 }).toBuffer());
+        created += 1;
+      }
     } catch (error) {
       log(`не удалось сделать 640 для ${file}: ${error.message}`);
     }
@@ -258,7 +274,7 @@ function toRecords(rows, requiredHeaders, label, optionalHeaders = []) {
 
 /* ---------------------------- transform ---------------------------- */
 
-function buildCatalog(productsRecords, variantsRecords, photoManifest = {}, discoveredPhotos = new Map()) {
+function buildCatalog(productsRecords, variantsRecords, discoveredPhotos = new Map()) {
   const variantRows = variantsRecords.map((record) => ({
     productId: clean(record.product_id).replace(/\.0+$/, ""),
     title: clean(record.title),
@@ -312,12 +328,8 @@ function buildCatalog(productsRecords, variantsRecords, photoManifest = {}, disc
       categories.set(categorySlug, { slug: categorySlug, title: category, key: category });
     }
 
-    // Фотографии и их порядок: сначала ручной список из photos.json (если есть),
-    // затем все файлы, найденные в public/photos по имени p<ID>-...
-    const entry = photoManifest[id];
-    const curatedPhotos = Array.isArray(entry) ? entry : entry?.gallery ?? [];
-    const discovered = discoveredPhotos.get(id) ?? [];
-    const galleryPhotos = [...curatedPhotos, ...discovered];
+    // Фото и порядок — только из папки public/photos (по имени p<ID>-...).
+    const galleryPhotos = discoveredPhotos.get(id) ?? [];
     const photos = [];
     for (const item of galleryPhotos) {
       const normalized = normalizePhoto(item);
@@ -359,7 +371,6 @@ function buildCatalog(productsRecords, variantsRecords, photoManifest = {}, disc
       slug,
       title,
       count: items.length,
-      availableCount: items.filter((product) => product.available).length,
     };
   });
 
@@ -425,16 +436,11 @@ async function readExisting() {
   }
 }
 
-/** Фотографии и их порядок: { "<product_id>": ["photos/...", ...] } или { card, gallery }. */
-async function readPhotoManifest() {
-  try {
-    return JSON.parse(await readFile(PHOTOS_FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-
 async function main() {
+  if (IF_MISSING && existsSync(OUT_FILE)) {
+    log(`${OUT_FILE} уже есть — синхронизация не нужна`);
+    return;
+  }
   if (OFFLINE) {
     const existing = await readExisting();
     if (!existing) throw new Error("нет catalog.json для offline-сборки");
@@ -473,13 +479,8 @@ async function main() {
 
   if (productsRecords.length === 0) throw new Error("лист «Товары» пуст");
 
-  const photoManifest = await readPhotoManifest();
   const discoveredPhotos = scanPhotoFiles();
   const filesToThumb = [];
-  for (const entry of Object.values(photoManifest)) {
-    const gallery = Array.isArray(entry) ? entry : entry?.gallery ?? [];
-    for (const item of gallery) filesToThumb.push(String(item).replace(/^photos\//, ""));
-  }
   for (const list of discoveredPhotos.values()) {
     for (const item of list) filesToThumb.push(item.replace(/^photos\//, ""));
   }
@@ -487,14 +488,15 @@ async function main() {
   if (createdThumbs) log(`640-версий сгенерировано: ${createdThumbs}`);
   log(`файлов фото найдено: ${new Set(filesToThumb).size}, товаров с фото по имени: ${discoveredPhotos.size}`);
 
-  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, photoManifest, discoveredPhotos);
+  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, discoveredPhotos);
 
+  await mkdir(path.dirname(OUT_FILE), { recursive: true });
   await writeFile(OUT_FILE, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
-  await writeFile(REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, "utf8");
 
   log(`товаров: ${catalog.stats.products}, из них доступно: ${catalog.stats.available}`);
   log(`вариаций: ${catalog.stats.variants}, с фото: ${catalog.stats.withPhoto}`);
   if (report.duplicates.length) log(`дубликаты вариаций удалены: ${report.duplicates.length}`);
+  if (report.badPrices.length) log(`проверьте цены: ${report.badPrices.length}`);
   if (report.productsWithoutActive.length) log(`без активных вариаций: ${report.productsWithoutActive.length}`);
   log(`записано: ${OUT_FILE}`);
 }

@@ -25,7 +25,7 @@ export const contact: ShopContact = {
   geo: { lat: 55.966984, lon: 37.151058 },
   hours: "Ежедневно, 09:00 — 20:00",
   delivery: "Доставка по городу — от 1 часа, самовывоз в день заказа",
-  telegram: "https://t.me/zelflower_chatbot",
+  telegram: "https://t.me/zelflower_admin",
 };
 
 export const brand = {

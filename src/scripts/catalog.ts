@@ -4,8 +4,9 @@ import type { Catalog, Product, Variant } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
 const productsById = new Map(catalog.products.map((product) => [product.id, product]));
+const categoryRank = new Map(catalog.categories.map((category, index) => [category.slug, index]));
 
-type SortKey = "popular" | "price-asc" | "price-desc" | "title";
+type SortKey = "category" | "popular" | "price-asc" | "price-desc" | "title";
 
 interface Filters {
   query: string;
@@ -18,7 +19,7 @@ interface Filters {
 const state: Filters = {
   query: "",
   category: "all",
-  sort: "popular",
+  sort: "category",
   popularOnly: false,
   showUnavailable: true,
 };
@@ -149,6 +150,13 @@ function sortCards(cards: HTMLElement[], key: SortKey): HTMLElement[] {
 
   return [...cards].sort((a, b) => {
     switch (key) {
+      case "category": {
+        const rank =
+          (categoryRank.get(a.dataset.category ?? "") ?? Number.MAX_SAFE_INTEGER) -
+          (categoryRank.get(b.dataset.category ?? "") ?? Number.MAX_SAFE_INTEGER);
+        const popular = Number(b.dataset.popular ?? 0) - Number(a.dataset.popular ?? 0);
+        return rank || popular || Number(a.dataset.id ?? 0) - Number(b.dataset.id ?? 0);
+      }
       case "price-asc":
         return (price(a) || Number.MAX_SAFE_INTEGER) - (price(b) || Number.MAX_SAFE_INTEGER);
       case "price-desc":
@@ -449,6 +457,13 @@ function thumbUrl(photo: string): string {
   return url.replace(/\.(webp|jpe?g|png)$/i, "-640.webp");
 }
 
+/** AVIF-версия миниатюры (если файл сгенерирован при импорте/сборке). */
+function thumbAvifUrl(photo: string): string {
+  const url = thumbUrl(photo);
+  if (/^https?:/i.test(url) || !/\.webp$/i.test(url)) return "";
+  return url.replace(/\.webp$/i, ".avif");
+}
+
 function buildThumbs(product: Product, photos: string[]): HTMLElement {
   const list = document.createElement("div");
   list.className = "pdp__thumbs";
@@ -469,7 +484,18 @@ function buildThumbs(product: Product, photos: string[]): HTMLElement {
     img.addEventListener("error", () => {
       if (full && img.src !== full) img.src = full;
     });
-    button.append(img);
+
+    const avif = thumbAvifUrl(photo);
+    if (avif) {
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = avif;
+      source.type = "image/avif";
+      picture.append(source, img);
+      button.append(picture);
+    } else {
+      button.append(img);
+    }
 
     button.addEventListener("click", () => {
       galleryIndex = index;

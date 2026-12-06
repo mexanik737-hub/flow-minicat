@@ -1,4 +1,4 @@
-﻿---
+---
 import catalogData from "../data/catalog.json";
 import Icon from "./Icon.astro";
 import ProductCard from "./ProductCard.astro";
@@ -86,16 +86,17 @@ const totalLabel = `${catalog.stats.products} ${plural(
               aria-expanded="false"
               aria-controls="sort-list"
             >
-              <span data-sort-label>Сначала популярные</span>
+              <span data-sort-label>По категориям</span>
               <Icon name="chevron" size={16} />
             </button>
             <ul class="sort__list" id="sort-list" role="listbox" aria-label="Сортировка" data-sort-list hidden>
-              <li role="option" aria-selected="true" data-value="popular">Сначала популярные</li>
-              <li role="option" aria-selected="false" data-value="price-asc">Цена: по возрастанию</li>
-              <li role="option" aria-selected="false" data-value="price-desc">Цена: по убыванию</li>
-              <li role="option" aria-selected="false" data-value="title">По названию</li>
+              <li class="sort__option" role="option" aria-selected="true" data-value="category">По категориям</li>
+              <li class="sort__option" role="option" aria-selected="false" data-value="popular">Сначала популярные</li>
+              <li class="sort__option" role="option" aria-selected="false" data-value="price-asc">Цена: по возрастанию</li>
+              <li class="sort__option" role="option" aria-selected="false" data-value="price-desc">Цена: по убыванию</li>
+              <li class="sort__option" role="option" aria-selected="false" data-value="title">По названию</li>
             </ul>
-            <input type="hidden" data-sort value="popular" />
+            <input type="hidden" data-sort value="category" />
           </div>
         </div>
       </div>

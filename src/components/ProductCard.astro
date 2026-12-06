@@ -11,6 +11,7 @@ interface Props {
 const { product, index = 0 } = Astro.props;
 
 const photo = assetUrl(product.photo);
+const photoAvif = photo && photo.endsWith("-640.webp") ? photo.replace(/\.webp$/, ".avif") : null;
 const price = formatPrice(product.priceFrom);
 const variantsLabel =
   product.activeVariantCount > 1
@@ -41,22 +42,25 @@ const altText =
   <div class="card__media">
     {
       photo ? (
-        <img
-          src={photo}
-          alt={altText}
-          width="800"
-          height="1000"
-          loading={index < 4 ? "eager" : "lazy"}
-          fetchpriority={index === 0 ? "high" : undefined}
-          decoding="async"
-        />
+        <picture>
+          {photoAvif && <source srcset={photoAvif} type="image/avif" />}
+          <img
+            src={photo}
+            alt={altText}
+            width="800"
+            height="1000"
+            loading={index < 4 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : undefined}
+            decoding="async"
+          />
+        </picture>
       ) : (
         <div class="placeholder">
           <Botanical seed={product.id} />
         </div>
       )
     }
-    {product.popular && <span class="card__badge">Популярное</span>}
+    {product.popular && product.available && <span class="card__badge">Популярное</span>}
     {!product.available && <span class="card__badge card__badge--muted">Под заказ</span>}
   </div>
 

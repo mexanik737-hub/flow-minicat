@@ -6,10 +6,12 @@
   "description": "Одностраничный сайт-каталог цветочного магазина: Astro + TypeScript, данные из Google Sheets, хостинг независимый",
   "scripts": {
     "dev": "astro dev",
+    "predev": "node scripts/sync-sheets.mjs --if-missing",
     "sync": "node scripts/sync-sheets.mjs",
     "build": "npm run sync && astro build",
     "build:offline": "astro build",
     "check": "astro check",
+    "precheck": "node scripts/sync-sheets.mjs --if-missing",
     "preview": "astro preview"
   },
   "engines": {
