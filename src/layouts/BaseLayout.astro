@@ -154,6 +154,16 @@ const preload = [
 
     <script>
       import "../scripts/app";
+
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" })
+            .catch(() => {
+              /* кеш — необязательное ускорение: без него сайт работает как раньше */
+            });
+        });
+      }
     </script>
   </body>
 </html>

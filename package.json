@@ -8,8 +8,8 @@
     "dev": "astro dev",
     "predev": "node scripts/sync-sheets.mjs --if-missing",
     "sync": "node scripts/sync-sheets.mjs",
-    "build": "npm run sync && astro build",
-    "build:offline": "astro build",
+    "build": "npm run sync && npm run build:offline",
+    "build:offline": "astro build && node scripts/finalize-sw.mjs",
     "check": "astro check",
     "precheck": "node scripts/sync-sheets.mjs --if-missing",
     "preview": "astro preview"
