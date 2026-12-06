@@ -2324,3 +2324,31 @@ html.dialog-open {
 .card__hit {
   cursor: pointer;
 }
+
+/* Без подсветки и выделения при тапах/перетаскивании в галерее. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pdp__media,
+.pdp__thumbs,
+.pdp__counter,
+.pdp__nav {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pdp__media img,
+.pdp__thumb img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.pdp__nav-btn,
+.pdp__thumb,
+.pdp__close {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
