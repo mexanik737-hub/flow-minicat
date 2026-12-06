@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import { contact, hero } from "../config/site";
+import { plural } from "../lib/catalog";
 import { buildSpread } from "../lib/spread";
 import catalogData from "../data/catalog.json";
 import type { Catalog } from "../lib/catalog";
@@ -8,10 +9,17 @@ import type { Catalog } from "../lib/catalog";
 const catalog = catalogData as Catalog;
 const title = buildSpread(hero.title, { step: 40, total: 0.36 });
 
+const photoCount = catalog.products.reduce((sum, product) => sum + product.photos.length, 0);
 const stats = [
-  { value: String(catalog.stats.available), label: "позиций в наличии" },
-  { value: String(catalog.categories.length), label: "категорий" },
-  { value: "1 час", label: "доставка по городу" },
+  {
+    value: String(photoCount),
+    label: `${plural(photoCount, "сорт", "сорта", "сортов")} в каталоге`,
+  },
+  {
+    value: String(catalog.stats.products),
+    label: plural(catalog.stats.products, "позиция", "позиции", "позиций"),
+  },
+  { value: "30 минут", label: "доставка по городу" },
 ];
 ---
 

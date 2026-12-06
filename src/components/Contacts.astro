@@ -2,10 +2,12 @@
 import { contact } from "../config/site";
 import Icon from "./Icon.astro";
 import catalogData from "../data/catalog.json";
+import { plural } from "../lib/catalog";
 import { buildSpread } from "../lib/spread";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
+const photoCount = catalog.products.reduce((sum, product) => sum + product.photos.length, 0);
 const title = buildSpread(["Соберём букет,", "пока вы едете"], { step: 26, total: 0.3 });
 ---
 
@@ -72,7 +74,10 @@ const title = buildSpread(["Соберём букет,", "пока вы едет
         </div>
         <div>
           <dt>Каталог</dt>
-          <dd>{catalog.stats.products} позиций, {catalog.categories.length} категорий.</dd>
+          <dd>
+            {catalog.stats.products} {plural(catalog.stats.products, "позиция", "позиции", "позиций")},
+            {photoCount} {plural(photoCount, "сорт", "сорта", "сортов")}.
+          </dd>
         </div>
       </dl>
     </div>

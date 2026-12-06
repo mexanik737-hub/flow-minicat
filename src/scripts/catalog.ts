@@ -204,6 +204,28 @@ function initDialog(): void {
     if (target === dialog || target.hasAttribute("data-pdp-scrim")) closePdp();
   });
 
+  const mediaEl = qs<HTMLElement>("[data-pdp-media]", dialog);
+  mediaEl?.addEventListener("click", (event) => {
+    if (!dialog?.open || gallery.length < 2) return;
+    const target = event.target as HTMLElement;
+    if (target.closest(".pdp__thumbs, .pdp__nav-btn, .pdp__counter")) return;
+    const rect = mediaEl.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    if (x < rect.width * 0.35) stepGallery(-1);
+    else if (x > rect.width * 0.65) stepGallery(1);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!dialog?.open) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepGallery(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepGallery(1);
+    }
+  });
+
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("dialog-open");
     dialog?.classList.remove("is-closing");
@@ -292,7 +314,8 @@ function renderDialog(pool: Variant[]): void {
 
   const variant = pickVariant(pool);
   if (priceEl) {
-    priceEl.textContent = variant?.price ? formatPrice(variant.price) : "по запросу";
+    priceEl.textContent =
+      product.available && variant?.price ? formatPrice(variant.price) : "по запросу";
   }
   if (priceNote) {
     priceNote.textContent = variant && product.available ? "за позицию" : "";
@@ -413,6 +436,12 @@ function pickVariant(pool: Variant[]): Variant | null {
   );
 }
 
+function stepGallery(delta: number): void {
+  if (!dialog?.open || gallery.length < 2) return;
+  galleryIndex = (galleryIndex + delta + gallery.length) % gallery.length;
+  if (currentProduct) updateMedia(currentProduct, gallery);
+}
+
 function updateMedia(product: Product, photos: string[]): void {
   if (!dialog) return;
   const media = qs<HTMLElement>("[data-pdp-media]", dialog);
@@ -421,6 +450,7 @@ function updateMedia(product: Product, photos: string[]): void {
 
   const source = photos[galleryIndex] ?? null;
   media.replaceChildren();
+  media.classList.toggle("has-gallery", photos.length > 1);
 
   if (source) {
     const img = document.createElement("img");
@@ -447,6 +477,26 @@ function updateMedia(product: Product, photos: string[]): void {
     counter.setAttribute("aria-live", "polite");
     media.append(counter);
     media.append(buildThumbs(product, photos));
+
+    const nav = document.createElement("div");
+    nav.className = "pdp__nav";
+    const chevrons = [
+      { delta: -1, className: "pdp__nav-btn--prev", label: "Предыдущее фото", path: "M15 18l-6-6 6-6" },
+      { delta: 1, className: "pdp__nav-btn--next", label: "Следующее фото", path: "M9 18l6-6-6-6" },
+    ];
+    for (const item of chevrons) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `pdp__nav-btn ${item.className}`;
+      button.setAttribute("aria-label", item.label);
+      button.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${item.path}"/></svg>`;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        stepGallery(item.delta);
+      });
+      nav.append(button);
+    }
+    media.append(nav);
   }
 }
 

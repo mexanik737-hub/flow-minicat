@@ -7,6 +7,7 @@ import Faq from "../components/Faq.astro";
 import Contacts from "../components/Contacts.astro";
 import catalogData from "../data/catalog.json";
 import { brand, contact, faqTopics } from "../config/site";
+import { plural } from "../lib/catalog";
 import type { Catalog } from "../lib/catalog";
 
 const catalog = catalogData as Catalog;
@@ -18,7 +19,10 @@ const absolute = (path: string): string =>
   new URL(`${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}`, site).href;
 
 const title = `${brand.name} в Зеленограде — каталог срезки и авторских букетов`;
-const description = `${brand.description} ${catalog.stats.products} позиций, ${catalog.categories.length} категорий. Телефон: ${contact.phone}. Адрес: ${contact.addressShort}.`;
+const photoCount = catalog.products.reduce((sum, product) => sum + product.photos.length, 0);
+const photosWord = plural(photoCount, "сорт", "сорта", "сортов");
+const productsWord = plural(catalog.stats.products, "позиция", "позиции", "позиций");
+const description = `${brand.description} ${photoCount} ${photosWord}, ${catalog.stats.products} ${productsWord}. Телефон: ${contact.phone}. Адрес: ${contact.addressShort}.`;
 
 const storeId = `${siteUrl}#store`;
 const storeJsonLd = {
@@ -81,7 +85,7 @@ const storeJsonLd = {
           description: product.description || undefined,
           image: product.photo ? absolute(product.photo) : undefined,
           url: siteUrl,
-          offers: product.priceFrom
+          offers: product.available && product.priceFrom
             ? {
                 "@type": "Offer",
                 priceCurrency: "RUB",
