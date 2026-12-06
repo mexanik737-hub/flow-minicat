@@ -10,7 +10,7 @@
  *
  * Переменные окружения: SHEET_ID (по умолчанию — таблица магазина).
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -20,6 +20,8 @@ const SHEETS = { products: "Товары", variants: "Вариации" };
 const OUT_FILE = path.join("src", "data", "catalog.json");
 const REPORT_FILE = path.join("src", "data", "catalog.report.json");
 const PHOTOS_FILE = path.join("src", "data", "photos.json");
+const PHOTOS_DIR = path.join("public", "photos");
+const PHOTO_EXT = /\.(webp|jpe?g|png)$/i;
 const OFFLINE = process.argv.includes("--offline");
 
 const log = (...args) => console.log("[sync]", ...args);
@@ -122,9 +124,70 @@ function normalizePhoto(value) {
  * Для плитки каталога берём облегчённый сосед `<имя>-640.webp`, если он есть в репозитории.
  */
 function cardPhotoVariant(photo) {
-  if (!photo || /^https?:\/\//i.test(photo) || !/\.webp$/i.test(photo)) return null;
-  const candidate = photo.replace(/\.webp$/i, "-640.webp");
+  if (!photo || /^https?:\/\//i.test(photo) || !PHOTO_EXT.test(photo)) return null;
+  const candidate = photo.replace(PHOTO_EXT, "-640.webp");
   return existsSync(path.join("public", candidate)) ? candidate : null;
+}
+
+/* --------------------- фото из файлов public/photos --------------------- */
+
+/** Облегчённая версия: <имя без расширения>-640.webp. */
+function thumbName(file) {
+  return file.replace(PHOTO_EXT, "-640.webp");
+}
+
+/**
+ * Индекс фото по имени файла: `p<ID>[-_ .любой_текст].webp|jpg|png`.
+ * Пример: p27-1.jpg, p27-роза-2.webp, p3.webp → { "27": [...], "3": [...] }.
+ * Файлы `-640.webp` и нераспознанные имена пропускаются.
+ */
+function scanPhotoFiles(dir = PHOTOS_DIR) {
+  const result = new Map();
+  if (!existsSync(dir)) return result;
+  for (const file of readdirSync(dir)) {
+    if (!PHOTO_EXT.test(file) || /-640\.webp$/i.test(file)) continue;
+    const match = file.match(/^p(\d+)(.*)\.(webp|jpe?g|png)$/i);
+    if (!match) continue;
+    const id = String(Number(match[1]));
+    if (!result.has(id)) result.set(id, []);
+    result.get(id).push(file);
+  }
+  const byNumber = (file) => {
+    const numbers = file.match(/\d+/g);
+    return numbers ? Number(numbers[numbers.length - 1]) : Number.MAX_SAFE_INTEGER;
+  };
+  for (const [id, files] of result) {
+    files.sort((a, b) => byNumber(a) - byNumber(b) || a.localeCompare(b));
+    result.set(id, files.map((file) => `photos/${file}`));
+  }
+  return result;
+}
+
+/** Догенерирует -640.webp для фото, у которых его нет. Возвращает число созданных. */
+async function ensureThumbs(files) {
+  const missing = [...new Set(files)].filter((file) => !existsSync(path.join(PHOTOS_DIR, thumbName(file))));
+  if (!missing.length) return 0;
+  let sharp;
+  try {
+    ({ default: sharp } = await import("sharp"));
+  } catch {
+    log("sharp не установлен — 640-версии не сгенерированы");
+    return 0;
+  }
+  let created = 0;
+  for (const file of missing) {
+    try {
+      await sharp(path.join(PHOTOS_DIR, file))
+        .rotate()
+        .resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(path.join(PHOTOS_DIR, thumbName(file)));
+      created += 1;
+    } catch (error) {
+      log(`не удалось сделать 640 для ${file}: ${error.message}`);
+    }
+  }
+  return created;
 }
 
 /** Число из подписи вариации: «15 шт.» → 15, «40 см» → 40. */
@@ -195,7 +258,7 @@ function toRecords(rows, requiredHeaders, label, optionalHeaders = []) {
 
 /* ---------------------------- transform ---------------------------- */
 
-function buildCatalog(productsRecords, variantsRecords, photoManifest = {}) {
+function buildCatalog(productsRecords, variantsRecords, photoManifest = {}, discoveredPhotos = new Map()) {
   const variantRows = variantsRecords.map((record) => ({
     productId: clean(record.product_id).replace(/\.0+$/, ""),
     title: clean(record.title),
@@ -249,10 +312,12 @@ function buildCatalog(productsRecords, variantsRecords, photoManifest = {}) {
       categories.set(categorySlug, { slug: categorySlug, title: category, key: category });
     }
 
-    // Фотографии и их порядок живут в репозитории (src/data/photos.json),
-    // а не в таблице: таблица отвечает только за данные товара.
+    // Фотографии и их порядок: сначала ручной список из photos.json (если есть),
+    // затем все файлы, найденные в public/photos по имени p<ID>-...
     const entry = photoManifest[id];
-    const galleryPhotos = Array.isArray(entry) ? entry : entry?.gallery ?? [];
+    const curatedPhotos = Array.isArray(entry) ? entry : entry?.gallery ?? [];
+    const discovered = discoveredPhotos.get(id) ?? [];
+    const galleryPhotos = [...curatedPhotos, ...discovered];
     const photos = [];
     for (const item of galleryPhotos) {
       const normalized = normalizePhoto(item);
@@ -409,7 +474,20 @@ async function main() {
   if (productsRecords.length === 0) throw new Error("лист «Товары» пуст");
 
   const photoManifest = await readPhotoManifest();
-  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, photoManifest);
+  const discoveredPhotos = scanPhotoFiles();
+  const filesToThumb = [];
+  for (const entry of Object.values(photoManifest)) {
+    const gallery = Array.isArray(entry) ? entry : entry?.gallery ?? [];
+    for (const item of gallery) filesToThumb.push(String(item).replace(/^photos\//, ""));
+  }
+  for (const list of discoveredPhotos.values()) {
+    for (const item of list) filesToThumb.push(item.replace(/^photos\//, ""));
+  }
+  const createdThumbs = await ensureThumbs(filesToThumb);
+  if (createdThumbs) log(`640-версий сгенерировано: ${createdThumbs}`);
+  log(`файлов фото найдено: ${new Set(filesToThumb).size}, товаров с фото по имени: ${discoveredPhotos.size}`);
+
+  const { catalog, report } = buildCatalog(productsRecords, variantsRecords, photoManifest, discoveredPhotos);
 
   await writeFile(OUT_FILE, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
   await writeFile(REPORT_FILE, `${JSON.stringify(report, null, 2)}\n`, "utf8");

@@ -445,8 +445,8 @@ function updateMedia(product: Product, photos: string[]): void {
 /** Миниатюры грузим облегчённой версией -640.webp, с откатом на полное фото. */
 function thumbUrl(photo: string): string {
   const url = assetUrl(photo) ?? "";
-  if (/^https?:/i.test(url) || !/\.webp$/i.test(url)) return url;
-  return url.replace(/\.webp$/i, "-640.webp");
+  if (/^https?:/i.test(url) || !/\.(webp|jpe?g|png)$/i.test(url)) return url;
+  return url.replace(/\.(webp|jpe?g|png)$/i, "-640.webp");
 }
 
 function buildThumbs(product: Product, photos: string[]): HTMLElement {

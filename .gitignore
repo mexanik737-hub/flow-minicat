@@ -18,3 +18,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# генерируемые при сборке облегчённые версии фото
+public/photos/*-640.webp
