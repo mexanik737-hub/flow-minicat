@@ -74,7 +74,11 @@ function producedNames(items, id) {
     let number = Number.isFinite(item.order) ? item.order : index;
     while (used.has(number)) number += 1;
     used.add(number);
-    names.push(`p${id}-${number}.webp`, `p${id}-${number}-640.webp`);
+    names.push(
+    `p${id}-${number}.webp`,
+    `p${id}-${number}-640.webp`,
+    `p${id}-${number}-640.avif`,
+  );
   }
   return names;
 }
