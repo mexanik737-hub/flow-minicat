@@ -89,7 +89,7 @@ export function initCatalog(): void {
   searchInput?.addEventListener("input", () => {
     window.clearTimeout(debounce);
     debounce = window.setTimeout(() => {
-      state.query = searchInput.value;
+      state.query = searchInput.value.slice(0, 120);
       apply();
     }, 140);
   });
@@ -566,7 +566,7 @@ function unique(values: string[]): string[] {
 
 function readUrl(): void {
   const params = new URLSearchParams(window.location.search);
-  const query = params.get("q") ?? "";
+  const query = (params.get("q") ?? "").slice(0, 120);
   const category = params.get("cat") ?? "all";
   state.query = query;
   state.category = category;

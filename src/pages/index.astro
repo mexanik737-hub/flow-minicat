@@ -111,6 +111,33 @@ const storeJsonLd = {
                 applicableCountry: "RU",
                 returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
               },
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: 400,
+                  currency: "RUB",
+                },
+                shippingDestination: {
+                  "@type": "DefinedRegion",
+                  addressCountry: "RU",
+                },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 0,
+                    maxValue: 1,
+                    unitCode: "HUR",
+                  },
+                  transitTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 0,
+                    maxValue: 2,
+                    unitCode: "HUR",
+                  },
+                },
+              },
             },
           },
         };
