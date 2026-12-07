@@ -93,16 +93,24 @@ const storeJsonLd = {
           item: {
             "@type": "Product",
             name: product.title,
-            category: product.category,
             description: product.description || undefined,
-            image: product.photo ? absolute(product.photo) : undefined,
+            image: product.photo
+              ? absolute(product.photos[0] ?? product.photo)
+              : absolute("og.jpg"),
             url: siteUrl,
+            sku: product.id,
+            brand: { "@type": "Brand", name: "zelflower" },
             offers: {
               "@type": "Offer",
               priceCurrency: "RUB",
               price: product.priceFrom,
               availability: "https://schema.org/InStock",
               url: siteUrl,
+              hasMerchantReturnPolicy: {
+                "@type": "MerchantReturnPolicy",
+                applicableCountry: "RU",
+                returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+              },
             },
           },
         };
