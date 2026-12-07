@@ -75,29 +75,38 @@ const storeJsonLd = {
       "@id": `${siteUrl}#catalog`,
       name: "Каталог цветов и букетов",
       numberOfItems: catalog.products.length,
-      itemListElement: catalog.products.map((product, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "Product",
-          name: product.title,
-          category: product.category,
-          description: product.description || undefined,
-          image: product.photo ? absolute(product.photo) : undefined,
-          url: siteUrl,
-          offers: product.available && product.priceFrom
-            ? {
-                "@type": "Offer",
-                priceCurrency: "RUB",
-                price: product.priceFrom,
-                availability: product.available
-                  ? "https://schema.org/InStock"
-                  : "https://schema.org/PreOrder",
-                url: siteUrl,
-              }
-            : undefined,
-        },
-      })),
+      itemListElement: catalog.products.map((product, index) => {
+        // Product с offers — только для доступных позиций: у товаров «под заказ»
+        // цена скрыта, а Product без offers/review/aggregateRating Search Console
+        // помечает как недействительный. Такие позиции остаются в списке как ListItem.
+        if (!product.available || !product.priceFrom) {
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            name: product.title,
+            url: siteUrl,
+          };
+        }
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Product",
+            name: product.title,
+            category: product.category,
+            description: product.description || undefined,
+            image: product.photo ? absolute(product.photo) : undefined,
+            url: siteUrl,
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "RUB",
+              price: product.priceFrom,
+              availability: "https://schema.org/InStock",
+              url: siteUrl,
+            },
+          },
+        };
+      }),
     },
     {
       "@type": "FAQPage",
