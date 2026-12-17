@@ -15,7 +15,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SHEET_ID =
-  process.env.SHEET_ID || "1iE1Jximu5xEHjvTHOm5ydXW36CM3JPptTBXiaBnRLTo";
+  process.env.SHEET_ID || "1VQx75dexL1FhyeBindF1EVwMtzID0gnE";
 const SHEETS = { products: "Товары", variants: "Вариации" };
 const OUT_FILE = path.join("src", "data", "catalog.json");
 const PHOTOS_DIR = path.join("public", "photos");
