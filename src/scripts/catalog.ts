@@ -413,7 +413,7 @@ function buildOptions(input: { numbers: string[]; heights: string[]; colors: str
   if (input.colors.length > 0) {
     rows.push(
       createOptionRow({
-        label: "Цвет",
+        label: "Сорт / Вариант",
         values: input.colors,
         selected: selection.color,
         pool: input.pool,
