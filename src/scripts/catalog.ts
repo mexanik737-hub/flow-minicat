@@ -175,7 +175,7 @@ function sortCards(cards: HTMLElement[], key: SortKey): HTMLElement[] {
 
 let dialog: HTMLDialogElement | null = null;
 let currentProduct: Product | null = null;
-let selection: { number: string; height: string } = { number: "", height: "" };
+let selection: { number: string; height: string; color: string } = { number: "", height: "", color: "" };
 let scrollBeforeOpen = { x: 0, y: 0 };
 let gallery: string[] = [];
 let galleryIndex = 0;
@@ -252,7 +252,7 @@ function openProduct(id: string): void {
   const pool = variants.length > 0 ? variants : product.variants;
   const first = pool[0];
 
-  selection = { number: first?.number ?? "", height: first?.height ?? "" };
+  selection = { number: first?.number ?? "", height: first?.height ?? "", color: first?.color ?? "" };
   galleryIndex = 0;
 
   renderDialog(pool);
@@ -296,15 +296,27 @@ function renderDialog(pool: Variant[]): void {
   }
 
   const numbers = unique(pool.map((variant) => variant.number));
+  if (!numbers.includes(selection.number)) selection.number = numbers[0] ?? "";
   const heights = unique(
     pool.filter((variant) => !selection.number || variant.number === selection.number).map((variant) => variant.height),
   );
+  if (!heights.includes(selection.height)) selection.height = heights[0] ?? "";
+  const colors = unique(
+    pool
+      .filter(
+        (variant) =>
+          (!selection.number || variant.number === selection.number) &&
+          (!selection.height || variant.height === selection.height),
+      )
+      .map((variant) => variant.color),
+  );
+  if (!colors.includes(selection.color)) selection.color = colors[0] ?? "";
 
   if (optionsEl && !product.available) {
     optionsEl.innerHTML =
       '<p class="pdp__hint">Позиция временно недоступна. Позвоните — подскажем, когда появится, или подберём замену.</p>';
   } else if (optionsEl) {
-    optionsEl.replaceChildren(buildOptions({ numbers, heights, pool }));
+    optionsEl.replaceChildren(buildOptions({ numbers, heights, colors, pool }));
 
     // Резервируем высоту под вторую строку вариантов, чтобы диалог не «прыгал»
     // при переключении количества, когда набор высот меняется.
@@ -335,18 +347,36 @@ function galleryFor(product: Product, variant: Variant | null): string[] {
   return photos;
 }
 
-function buildOptions(input: { numbers: string[]; heights: string[]; pool: Variant[] }): HTMLElement {
+function formatNumber(value: string): string {
+  return /^\d+$/.test(value) ? `${value} шт.` : value;
+}
+
+function formatHeight(value: string): string {
+  return /^\d+$/.test(value) ? `${value} см` : value;
+}
+
+function colorsFor(pool: Variant[], number: string, height: string): string[] {
+  return unique(
+    pool
+      .filter((variant) => (!number || variant.number === number) && (!height || variant.height === height))
+      .map((variant) => variant.color),
+  );
+}
+
+function buildOptions(input: { numbers: string[]; heights: string[]; colors: string[]; pool: Variant[] }): HTMLElement {
   const wrapper = document.createElement("div");
   wrapper.className = "pdp__options";
 
   const rows: HTMLElement[] = [];
+  const numericNumbers = input.numbers.some((value) => /^\d+$/.test(value));
 
   if (input.numbers.length > 0) {
     rows.push(
       createOptionRow({
-        label: "Количество",
+        label: numericNumbers ? "Количество" : "Размер",
         values: input.numbers,
         selected: selection.number,
+        display: formatNumber,
         pool: input.pool,
         onPick: (value) => {
           selection.number = value;
@@ -356,6 +386,8 @@ function buildOptions(input: { numbers: string[]; heights: string[]; pool: Varia
               .map((variant) => variant.height),
           );
           if (!allowed.includes(selection.height)) selection.height = allowed[0] ?? "";
+          const allowedColors = colorsFor(input.pool, value, selection.height);
+          if (!allowedColors.includes(selection.color)) selection.color = allowedColors[0] ?? "";
         },
       }),
     );
@@ -367,9 +399,26 @@ function buildOptions(input: { numbers: string[]; heights: string[]; pool: Varia
         label: "Высота",
         values: input.heights,
         selected: selection.height,
+        display: formatHeight,
         pool: input.pool,
         onPick: (value) => {
           selection.height = value;
+          const allowedColors = colorsFor(input.pool, selection.number, value);
+          if (!allowedColors.includes(selection.color)) selection.color = allowedColors[0] ?? "";
+        },
+      }),
+    );
+  }
+
+  if (input.colors.length > 0) {
+    rows.push(
+      createOptionRow({
+        label: "Цвет",
+        values: input.colors,
+        selected: selection.color,
+        pool: input.pool,
+        onPick: (value) => {
+          selection.color = value;
         },
       }),
     );
@@ -383,12 +432,13 @@ interface OptionRow {
   label: string;
   values: string[];
   selected: string;
+  display?: (value: string) => string;
   pool: Variant[];
   onPick: (value: string) => void;
 }
 
 /** Одна строка «метка — значение»: и для чипов, и для единственного значения. */
-function createOptionRow({ label, values, selected, pool, onPick }: OptionRow): HTMLElement {
+function createOptionRow({ label, values, selected, display, pool, onPick }: OptionRow): HTMLElement {
   const row = document.createElement("div");
   row.className = "pdp__row";
   row.setAttribute("role", "group");
@@ -402,7 +452,7 @@ function createOptionRow({ label, values, selected, pool, onPick }: OptionRow): 
   if (values.length === 1) {
     const value = document.createElement("span");
     value.className = "pdp__static-value";
-    value.textContent = values[0];
+    value.textContent = display ? display(values[0]) : values[0];
     row.append(value);
     return row;
   }
@@ -414,7 +464,7 @@ function createOptionRow({ label, values, selected, pool, onPick }: OptionRow): 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "opt";
-    button.textContent = value;
+    button.textContent = display ? display(value) : value;
     button.setAttribute("aria-pressed", String(value === selected));
     button.addEventListener("click", () => {
       onPick(value);
@@ -429,7 +479,13 @@ function createOptionRow({ label, values, selected, pool, onPick }: OptionRow): 
 
 function pickVariant(pool: Variant[]): Variant | null {
   return (
-    pool.find((variant) => variant.number === selection.number && variant.height === selection.height) ??
+    pool.find(
+      (variant) =>
+        variant.number === selection.number &&
+        variant.height === selection.height &&
+        (variant.color ?? "") === selection.color,
+    ) ??
+    pool.find((variant) => variant.number === selection.number && (variant.color ?? "") === selection.color) ??
     pool.find((variant) => variant.number === selection.number) ??
     pool[0] ??
     null
